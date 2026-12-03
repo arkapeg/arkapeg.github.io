@@ -169,6 +169,15 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .social svg{width:20px;height:20px;fill:currentColor}
 .social[hidden]{display:none!important}
 .cta-band{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 28px}
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.cat{font:inherit;font-family:var(--display);font-weight:700;padding:10px 20px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.cat[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+.cat-panel[hidden]{display:none!important}
+.soon{margin-top:40px;background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:48px 28px;text-align:center;display:grid;gap:10px;justify-items:center}
+.soon .tag{font-family:var(--display);font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--coral)}
+.soon h3{margin:0}
+.soon p{margin:0;color:var(--muted);max-width:46ch}
+.more-note{margin-top:48px;text-align:center;color:var(--muted);font-style:italic}
 @media (max-width:820px){.work,.monthly{grid-template-columns:1fr}.work:nth-child(even) .work-art{order:0}}
 </style>
 </head>
@@ -189,7 +198,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <header class="hero">
     <div class="wrap">
       <div class="hero-text">
-        <div class="eyebrow">Watercolor &amp; line art · Ames, Iowa</div>
+        <div class="eyebrow">Painting, drawing &amp; pottery · Ames, Iowa</div>
         <h1>Small art, made slowly</h1>
         <p class="lede">I make postcard-sized watercolors and pen drawings: places I visit, everyday scenes and patterns that quiet my mind. Every piece is made by hand.</p>
         <div class="hero-cta">
@@ -207,7 +216,13 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <section id="works">
     <div class="wrap">
       <div class="eyebrow">Selected work</div>
-      <h2>Three recent pieces</h2>
+      <h2>Browse the art</h2>
+      <div class="cats" role="tablist" aria-label="Art categories">
+        <button class="cat" role="tab" aria-selected="true" aria-controls="cat-2d" data-cat="2d">2D Art</button>
+        <button class="cat" role="tab" aria-selected="false" aria-controls="cat-3d" data-cat="3d">3D Art</button>
+        <button class="cat" role="tab" aria-selected="false" aria-controls="cat-other" data-cat="other">Other</button>
+      </div>
+      <div class="cat-panel" id="cat-2d" role="tabpanel">
       <div class="works">
         <article class="work">
           <div class="work-art"><div class="stamp" style="aspect-ratio:842/1200"><img src="img/hand.jpg" alt="Line drawing of a hand filled with colorful fingerprint swirls on a black ground" loading="lazy"></div></div>
@@ -233,6 +248,22 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
             <p>A single dandelion seed head against layered greens. A small, quiet moment just before everything scatters.</p>
           </div>
         </article>
+      </div>
+      <p class="more-note">More paintings and drawings coming soon.</p>
+      </div>
+      <div class="cat-panel" id="cat-3d" role="tabpanel" hidden>
+        <div class="soon">
+          <span class="tag">Coming soon</span>
+          <h3>Pottery</h3>
+          <p>Hand-thrown and hand-built pieces from the studio. Photos are on the way.</p>
+        </div>
+      </div>
+      <div class="cat-panel" id="cat-other" role="tabpanel" hidden>
+        <div class="soon">
+          <span class="tag">Coming soon</span>
+          <h3>Other work</h3>
+          <p>Experiments and projects that don't fit neatly anywhere else.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -385,6 +416,10 @@ const INSTAGRAM = "";
     else { const t = document.getElementById(h); if (t) t.scrollIntoView(); }
   }
   window.addEventListener("hashchange", route); route();
+  document.querySelectorAll(".cat").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".cat").forEach(x => x.setAttribute("aria-selected", x === b ? "true" : "false"));
+    document.querySelectorAll(".cat-panel").forEach(p => p.hidden = p.id !== "cat-" + b.dataset.cat);
+  }));
   if (INSTAGRAM) { const ig = document.getElementById("insta"); ig.href = INSTAGRAM; ig.hidden = false; }
   const note = document.getElementById("join-note");
   if (PAYMENT_LINK) {
