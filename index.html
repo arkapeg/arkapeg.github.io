@@ -9,6 +9,7 @@
 <meta property="og:image" content="img/hand_hero.jpg">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Arka Art &amp; Mail Club</title>
+<link rel="icon" type="image/svg+xml" href="img/ag-monogram.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Caveat:wght@500;700&display=swap">
@@ -178,6 +179,27 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .soon h3{margin:0}
 .soon p{margin:0;color:var(--muted);max-width:46ch}
 .more-note{margin-top:48px;text-align:center;color:var(--muted);font-style:italic}
+.gal-sec{margin-top:56px}
+.gal-sec h3{display:flex;align-items:baseline;gap:10px;margin:0 0 16px}
+.gal-sec h3 small{font-family:var(--body,inherit);font-weight:400;font-size:.9rem;color:var(--muted)}
+.gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.gal-item{all:unset;cursor:pointer;display:block;border-radius:12px;overflow:hidden;background:var(--card);border:1px solid var(--line);transition:transform .15s}
+.gal-item:hover{transform:translateY(-2px)}
+.gal-item:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.gal-item img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;background:var(--line)}
+.gal-item.logo img{object-fit:contain;background:#fff;padding:10px}
+.gal-item span{display:block;padding:8px 10px 10px;font-size:.88rem;line-height:1.25;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gal-intro{margin:28px 0 0;color:var(--muted);max-width:62ch}
+.lb{border:0;padding:0;background:transparent;max-width:min(92vw,720px);max-height:92vh}
+.lb::backdrop{background:rgba(10,10,14,.82)}
+.lb-in{background:var(--paper);border-radius:16px;overflow:hidden;display:grid}
+.lb img{display:block;max-width:100%;max-height:72vh;margin:0 auto;object-fit:contain;background:#111}
+.lb-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;flex-wrap:wrap}
+.lb-meta b{font-family:var(--display)}
+.lb-meta small{color:var(--muted);display:block}
+.lb-btns{display:flex;gap:8px;align-items:center}
+.lb-btns button,.lb-btns a{font:inherit;font-weight:700;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;text-decoration:none;min-height:36px}
+@media (max-width:600px){.gal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 @media (max-width:820px){.work,.monthly{grid-template-columns:1fr}.work:nth-child(even) .work-art{order:0}}
 </style>
 </head>
@@ -186,7 +208,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
 <nav aria-label="Main">
   <div class="wrap">
-    <a class="brand" href="#art">Arka <span>Art</span></a>
+    <a class="brand" href="#art"><img src="img/ag-monogram.svg" alt="" width="30" height="30" style="vertical-align:-8px;margin-right:8px">Arka <span>Art</span></a>
     <div class="tabs">
       <a href="#art" data-view="art">Art</a>
       <a href="#club" data-view="club">Mail Club</a>
@@ -249,21 +271,15 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
           </div>
         </article>
       </div>
-      <p class="more-note">More paintings and drawings coming soon.</p>
+      <div class="gal" data-cat="2d"></div>
       </div>
       <div class="cat-panel" id="cat-3d" role="tabpanel" hidden>
-        <div class="soon">
-          <span class="tag">Coming soon</span>
-          <h3>Pottery</h3>
-          <p>Hand-thrown and hand-built pieces from the studio. Photos are on the way.</p>
-        </div>
+        <p class="gal-intro">Wheel-thrown and hand-built pieces from my garage studio and CASA in Ames. Tap any piece to see it larger.</p>
+        <div class="gal" data-cat="3d"></div>
       </div>
       <div class="cat-panel" id="cat-other" role="tabpanel" hidden>
-        <div class="soon">
-          <span class="tag">Coming soon</span>
-          <h3>Other work</h3>
-          <p>Experiments and projects that don't fit neatly anywhere else.</p>
-        </div>
+        <p class="gal-intro">Logos I've designed, woodburning, and light painting with long-exposure photos.</p>
+        <div class="gal" data-cat="other"></div>
       </div>
     </div>
   </section>
@@ -433,5 +449,34 @@ const INSTAGRAM = "https://www.instagram.com/arkapeg/";
 })();
 </script>
 
+<dialog class="lb" id="lb" aria-label="Artwork"><div class="lb-in"><img id="lb-img" alt=""><div class="lb-meta"><div><b id="lb-t"></b><small id="lb-g"></small></div><div class="lb-btns"><button id="lb-prev" aria-label="Previous">‹</button><button id="lb-next" aria-label="Next">›</button><a id="lb-ig" target="_blank" rel="noopener">Instagram ↗</a><button id="lb-x">Close</button></div></div></div></dialog>
+<script src="art.js"></script>
+<script>
+{
+const ORDER={"2d":["Sketches & watercolors","Abstracts & patterns"],"3d":["Cups & mugs","Bowls & plates","Planters","Leaf & nature","Lidded jars & vessels","Sculptural & experiments"],"other":["Logos & design","Woodburning","Light & smoke"]};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const A=window.ART||[];let cur=[],idx=0;
+document.querySelectorAll(".gal").forEach(g=>{
+  const cat=g.dataset.cat;
+  g.innerHTML=ORDER[cat].map(sub=>{
+    const list=A.map((a,i)=>[a,i]).filter(([a])=>a.c===cat&&a.g===sub);
+    if(!list.length)return "";
+    return `<div class="gal-sec"><h3>${esc(sub)} <small>${list.length}</small></h3><div class="gal-grid">${list.map(([a,i])=>`<button class="gal-item${a.g==="Logos & design"?" logo":""}" data-i="${i}"><img src="${esc(a.s)}" alt="${esc(a.t)}" loading="lazy" width="${a.w}" height="${a.h}"><span>${esc(a.t)}</span></button>`).join("")}</div></div>`;
+  }).join("");
+});
+const lb=document.getElementById("lb");
+function show(i){const a=A[cur[i]];idx=i;const im=document.getElementById("lb-img");im.src=a.s;im.alt=a.t;document.getElementById("lb-t").textContent=a.t;document.getElementById("lb-g").textContent=a.g;const ig=document.getElementById("lb-ig");ig.hidden=!a.u;if(a.u)ig.href=a.u;}
+document.addEventListener("click",e=>{
+  const b=e.target.closest(".gal-item");if(!b)return;
+  const grid=b.closest(".gal-grid");cur=[...grid.querySelectorAll(".gal-item")].map(x=>+x.dataset.i);
+  show(cur.indexOf(+b.dataset.i));try{lb.showModal()}catch(err){lb.setAttribute("open","")}
+});
+document.getElementById("lb-x").onclick=()=>lb.close();
+document.getElementById("lb-prev").onclick=()=>show((idx-1+cur.length)%cur.length);
+document.getElementById("lb-next").onclick=()=>show((idx+1)%cur.length);
+lb.addEventListener("click",e=>{if(e.target===lb)lb.close()});
+document.addEventListener("keydown",e=>{if(!lb.open)return;if(e.key==="ArrowLeft")show((idx-1+cur.length)%cur.length);if(e.key==="ArrowRight")show((idx+1)%cur.length)});
+}
+</script>
 </body>
 </html>
