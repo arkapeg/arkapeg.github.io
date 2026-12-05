@@ -199,6 +199,17 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .lb-meta small{color:var(--muted);display:block}
 .lb-btns{display:flex;gap:8px;align-items:center}
 .lb-btns button,.lb-btns a{font:inherit;font-weight:700;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;text-decoration:none;min-height:36px}
+.proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin-top:36px}
+.proj{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;text-decoration:none;color:var(--ink);transition:transform .15s}
+a.proj:hover{transform:translateY(-2px)}
+a.proj:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.proj .ico{font-size:2rem;line-height:1}
+.proj .tag{font-family:var(--display);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--coral)}
+.proj h3{margin:0;font-family:var(--display)}
+.proj p{margin:0;color:var(--muted)}
+.proj ul{margin:0;padding-left:18px;color:var(--muted);font-size:.92rem}
+.proj .go{margin-top:auto;font-family:var(--display);font-weight:700;color:var(--envelope-ink)}
+.proj.soon-card{border-style:dashed}
 @media (max-width:600px){.gal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 @media (max-width:820px){.work,.monthly{grid-template-columns:1fr}.work:nth-child(even) .work-art{order:0}}
 </style>
@@ -212,6 +223,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <div class="tabs">
       <a href="#art" data-view="art">Art</a>
       <a href="#club" data-view="club">Mail Club</a>
+      <a href="#projects" data-view="projects">Projects</a>
     </div>
   </div>
 </nav>
@@ -411,10 +423,21 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   </section>
 </main>
 
+<main class="view" id="view-projects" hidden>
+  <section>
+    <div class="wrap">
+      <div class="eyebrow">Other things I make</div>
+      <h1>Projects</h1>
+      <p class="lede" style="max-width:62ch">Small web tools, teaching applets and games I build on the side, many of them vibe-coded with Claude. Free to use.</p>
+      <div class="proj-grid" id="proj-grid"></div>
+    </div>
+  </section>
+</main>
+
 <footer>
   <div class="wrap">
     <span>© 2026 Arka Ghosh · Ames, Iowa</span>
-    <span><a href="#art">Art</a> · <a href="#club">Mail Club</a></span>
+    <span><a href="#art">Art</a> · <a href="#club">Mail Club</a> · <a href="#projects">Projects</a></span>
   </div>
 </footer>
 
@@ -422,9 +445,24 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 // Paste your Stripe Payment Link (or Ko-fi membership link) here to turn on real sign-ups.
 const PAYMENT_LINK = "";
 // Your Instagram profile link, e.g. "https://www.instagram.com/yourhandle/"
+/* Projects: add new ones to this list. url "" shows a Coming soon card. */
+const PROJECTS = [
+  {ico:"🗳️", tag:"Web app", t:"qolls", d:"Quick polls to find a time that works. No login for you or the people you ask.", url:"qolls/"},
+  {ico:"📊", tag:"Teaching", t:"Stats Teaching Lab", d:"Interactive applets for an intro statistics class. Open one on the projector or try it on your phone.", list:["Law of Large Numbers","Central Limit Theorem","Quincunx (Galton board)","Confidence intervals","Hypothesis tests","Least squares regression"], url:"clt-lab/"},
+  {ico:"🎲", tag:"Games", t:"Game Night", d:"Simple online games, like Scrabble, to play with friends. More games on the way.", url:""},
+  {ico:"✨", tag:"Coming soon", t:"More vibe-coding projects", d:"New experiments will show up here as I build them.", url:""}
+];
+(function(){
+  const g=document.getElementById("proj-grid"); if(!g) return;
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  g.innerHTML=PROJECTS.map(p=>{
+    const inner=`<div class="ico" aria-hidden="true">${p.ico}</div><div class="tag">${esc(p.tag)}</div><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p>${p.list?`<ul>${p.list.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}<div class="go">${p.url?"Open →":"Coming soon"}</div>`;
+    return p.url?`<a class="proj" href="${esc(p.url)}">${inner}</a>`:`<div class="proj soon-card">${inner}</div>`;
+  }).join("");
+})();
 const INSTAGRAM = "https://www.instagram.com/arkapeg/";
 (function(){
-  const views = {art: document.getElementById("view-art"), club: document.getElementById("view-club")};
+  const views = {art: document.getElementById("view-art"), club: document.getElementById("view-club"), projects: document.getElementById("view-projects")};
   const anchors = {works: "art", subscribe: "club"};
   function route(){
     const h = (location.hash || "#art").slice(1);
