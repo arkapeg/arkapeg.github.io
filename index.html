@@ -192,6 +192,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .gal-item:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .gal-item img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;background:var(--line)}
 .gal-item.logo img{object-fit:contain;background:#fff;padding:10px}
+.gal-item{position:relative}
+.gal-item .play{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-style:normal;display:grid;place-items:center;font-size:14px}
+.lb video{display:block;max-width:100%;max-height:72vh;margin:0 auto;background:#111}
 .gal-item span{display:block;padding:8px 10px 10px;font-size:.88rem;line-height:1.25;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gal-intro{margin:28px 0 0;color:var(--muted);max-width:62ch}
 .lb{border:0;padding:0;background:transparent;max-width:min(92vw,720px);max-height:92vh}
@@ -294,7 +297,7 @@ a.proj:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
         <div class="gal" data-cat="3d"></div>
       </div>
       <div class="cat-panel" id="cat-other" role="tabpanel" hidden>
-        <p class="gal-intro">Logos I've designed, woodburning, and light painting with long-exposure photos.</p>
+        <p class="gal-intro">Logos I've designed, basketmaking, whittling, woodburning, color studies and light painting with long-exposure photos.</p>
         <div class="gal" data-cat="other"></div>
       </div>
     </div>
@@ -491,11 +494,11 @@ const INSTAGRAM = "https://www.instagram.com/arkapeg/";
 })();
 </script>
 
-<dialog class="lb" id="lb" aria-label="Artwork"><div class="lb-in"><img id="lb-img" alt=""><div class="lb-meta"><div><b id="lb-t"></b><small id="lb-g"></small></div><div class="lb-btns"><button id="lb-prev" aria-label="Previous">‹</button><button id="lb-next" aria-label="Next">›</button><a id="lb-ig" target="_blank" rel="noopener">Instagram ↗</a><button id="lb-x">Close</button></div></div></div></dialog>
+<dialog class="lb" id="lb" aria-label="Artwork"><div class="lb-in"><img id="lb-img" alt=""><video id="lb-vid" controls playsinline loop hidden></video><div class="lb-meta"><div><b id="lb-t"></b><small id="lb-g"></small></div><div class="lb-btns"><button id="lb-prev" aria-label="Previous">‹</button><button id="lb-next" aria-label="Next">›</button><a id="lb-ig" target="_blank" rel="noopener">Instagram ↗</a><button id="lb-x">Close</button></div></div></div></dialog>
 <script src="art.js"></script>
 <script>
 {
-const ORDER={"2d":["Ames & the Midwest","Ames by Chance","Italy","India","Seoul","Studies & everyday","Abstracts & patterns"],"3d":["Cups & mugs","Bowls & plates","Planters","Leaf & nature","Lidded jars & vessels","Sculptural & experiments"],"other":["Logos & design","Whittling","Woodburning","Painted objects","Color studies","Light & smoke"]};
+const ORDER={"2d":["Ames & the Midwest","Ames by Chance","Italy","India","Seoul","Studies & everyday","Abstracts & patterns"],"3d":["Cups & mugs","Bowls & plates","Planters","Leaf & nature","Lidded jars & vessels","Sculptural & experiments"],"other":["Logos & design","Basketmaking","Whittling","Woodburning","Painted objects","Color studies","Light & smoke"]};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const A=window.ART||[];let cur=[],idx=0;
 document.querySelectorAll(".gal").forEach(g=>{
@@ -504,18 +507,19 @@ document.querySelectorAll(".gal").forEach(g=>{
   const sid=sub=>"sec-"+cat+"-"+sub.toLowerCase().replace(/[^a-z0-9]+/g,"-");
   g.innerHTML=`<div class="subnav">${subs.map(sub=>`<a href="#${sid(sub)}" data-jump="${sid(sub)}">${esc(sub)} <small>${A.filter(a=>a.c===cat&&a.g===sub).length}</small></a>`).join("")}</div>`+subs.map(sub=>{
     const list=A.map((a,i)=>[a,i]).filter(([a])=>a.c===cat&&a.g===sub);
-    return `<div class="gal-sec" id="${sid(sub)}"><h3>${esc(sub)} <small>${list.length}</small></h3><div class="gal-grid">${list.map(([a,i])=>`<button class="gal-item${a.g==="Logos & design"?" logo":""}" data-i="${i}"><img src="${esc(a.s)}" alt="${esc(a.t)}" loading="lazy" width="${a.w}" height="${a.h}"><span>${esc(a.t)}</span></button>`).join("")}</div></div>`;
+    return `<div class="gal-sec" id="${sid(sub)}"><h3>${esc(sub)} <small>${list.length}</small></h3><div class="gal-grid">${list.map(([a,i])=>`<button class="gal-item${a.g==="Logos & design"?" logo":""}" data-i="${i}"><img src="${esc(a.s)}" alt="${esc(a.t)}" loading="lazy" width="${a.w}" height="${a.h}">${a.v?'<i class="play" aria-hidden="true">▶</i>':""}<span>${esc(a.t)}</span></button>`).join("")}</div></div>`;
   }).join("");
 });
 document.addEventListener("click",e=>{const a=e.target.closest("[data-jump]");if(!a)return;e.preventDefault();const t=document.getElementById(a.dataset.jump);if(t)window.scrollTo({top:t.getBoundingClientRect().top+scrollY-80,behavior:"smooth"});});
 const lb=document.getElementById("lb");
-function show(i){const a=A[cur[i]];idx=i;const im=document.getElementById("lb-img");im.src=a.s;im.alt=a.t;document.getElementById("lb-t").textContent=a.t;document.getElementById("lb-g").textContent=a.g;const ig=document.getElementById("lb-ig");ig.hidden=!a.u;if(a.u)ig.href=a.u;}
+function show(i){const a=A[cur[i]];idx=i;const im=document.getElementById("lb-img");const vd=document.getElementById("lb-vid");if(a.v){im.hidden=true;vd.hidden=false;vd.poster=a.s;vd.src=a.v;vd.play().catch(()=>{});}else{vd.pause();vd.removeAttribute("src");vd.hidden=true;im.hidden=false;}im.src=a.s;im.alt=a.t;document.getElementById("lb-t").textContent=a.t;document.getElementById("lb-g").textContent=a.g;const ig=document.getElementById("lb-ig");ig.hidden=!a.u;if(a.u)ig.href=a.u;}
 document.addEventListener("click",e=>{
   const b=e.target.closest(".gal-item");if(!b)return;
   const grid=b.closest(".gal-grid");cur=[...grid.querySelectorAll(".gal-item")].map(x=>+x.dataset.i);
   show(cur.indexOf(+b.dataset.i));try{lb.showModal()}catch(err){lb.setAttribute("open","")}
 });
 document.getElementById("lb-x").onclick=()=>lb.close();
+lb.addEventListener("close",()=>{const vd=document.getElementById("lb-vid");vd.pause();});
 document.getElementById("lb-prev").onclick=()=>show((idx-1+cur.length)%cur.length);
 document.getElementById("lb-next").onclick=()=>show((idx+1)%cur.length);
 lb.addEventListener("click",e=>{if(e.target===lb)lb.close()});
