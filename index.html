@@ -179,7 +179,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .soon h3{margin:0}
 .soon p{margin:0;color:var(--muted);max-width:46ch}
 .more-note{margin-top:48px;text-align:center;color:var(--muted);font-style:italic}
-.gal-sec{margin-top:56px}
+.subnav{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.subnav a{font-family:var(--display);font-weight:700;font-size:.9rem;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px}
+.subnav a:hover{border-color:var(--ink)}
+.subnav small{font-weight:400;color:var(--muted);margin-left:2px}
+.gal-sec{margin-top:56px;scroll-margin-top:80px}
 .gal-sec h3{display:flex;align-items:baseline;gap:10px;margin:0 0 16px}
 .gal-sec h3 small{font-family:var(--body,inherit);font-weight:400;font-size:.9rem;color:var(--muted)}
 .gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
@@ -491,17 +495,19 @@ const INSTAGRAM = "https://www.instagram.com/arkapeg/";
 <script src="art.js"></script>
 <script>
 {
-const ORDER={"2d":["Sketches & watercolors","Ames by Chance","Abstracts & patterns"],"3d":["Cups & mugs","Bowls & plates","Planters","Leaf & nature","Lidded jars & vessels","Sculptural & experiments"],"other":["Logos & design","Whittling","Woodburning","Painted objects","Color studies","Light & smoke"]};
+const ORDER={"2d":["Ames & the Midwest","Ames by Chance","Italy","India","Seoul","Studies & everyday","Abstracts & patterns"],"3d":["Cups & mugs","Bowls & plates","Planters","Leaf & nature","Lidded jars & vessels","Sculptural & experiments"],"other":["Logos & design","Whittling","Woodburning","Painted objects","Color studies","Light & smoke"]};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const A=window.ART||[];let cur=[],idx=0;
 document.querySelectorAll(".gal").forEach(g=>{
   const cat=g.dataset.cat;
-  g.innerHTML=ORDER[cat].map(sub=>{
+  const subs=ORDER[cat].filter(sub=>A.some(a=>a.c===cat&&a.g===sub));
+  const sid=sub=>"sec-"+cat+"-"+sub.toLowerCase().replace(/[^a-z0-9]+/g,"-");
+  g.innerHTML=`<div class="subnav">${subs.map(sub=>`<a href="#${sid(sub)}" data-jump="${sid(sub)}">${esc(sub)} <small>${A.filter(a=>a.c===cat&&a.g===sub).length}</small></a>`).join("")}</div>`+subs.map(sub=>{
     const list=A.map((a,i)=>[a,i]).filter(([a])=>a.c===cat&&a.g===sub);
-    if(!list.length)return "";
-    return `<div class="gal-sec"><h3>${esc(sub)} <small>${list.length}</small></h3><div class="gal-grid">${list.map(([a,i])=>`<button class="gal-item${a.g==="Logos & design"?" logo":""}" data-i="${i}"><img src="${esc(a.s)}" alt="${esc(a.t)}" loading="lazy" width="${a.w}" height="${a.h}"><span>${esc(a.t)}</span></button>`).join("")}</div></div>`;
+    return `<div class="gal-sec" id="${sid(sub)}"><h3>${esc(sub)} <small>${list.length}</small></h3><div class="gal-grid">${list.map(([a,i])=>`<button class="gal-item${a.g==="Logos & design"?" logo":""}" data-i="${i}"><img src="${esc(a.s)}" alt="${esc(a.t)}" loading="lazy" width="${a.w}" height="${a.h}"><span>${esc(a.t)}</span></button>`).join("")}</div></div>`;
   }).join("");
 });
+document.addEventListener("click",e=>{const a=e.target.closest("[data-jump]");if(!a)return;e.preventDefault();const t=document.getElementById(a.dataset.jump);if(t)window.scrollTo({top:t.getBoundingClientRect().top+scrollY-80,behavior:"smooth"});});
 const lb=document.getElementById("lb");
 function show(i){const a=A[cur[i]];idx=i;const im=document.getElementById("lb-img");im.src=a.s;im.alt=a.t;document.getElementById("lb-t").textContent=a.t;document.getElementById("lb-g").textContent=a.g;const ig=document.getElementById("lb-ig");ig.hidden=!a.u;if(a.u)ig.href=a.u;}
 document.addEventListener("click",e=>{
