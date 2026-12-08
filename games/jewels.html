@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Jewel Popper · Game Night</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/games.css">
+<style>
+  :root { --page-accent: var(--c-jewels); }
+  .game { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 18px; align-items: start; }
+  @media (max-width: 760px) { .game { grid-template-columns: minmax(0, 1fr); } }
+  .stage { position: relative; border-radius: 16px; overflow: hidden; justify-self: center; width: 100%; max-width: 520px;
+           border: 3px solid var(--accent); box-shadow: 0 6px 0 color-mix(in srgb, var(--accent) 50%, transparent); }
+  canvas { display: block; width: 100%; cursor: pointer; touch-action: manipulation; }
+  .side { display: grid; gap: 12px; align-content: start; }
+  #sel { font-family: var(--f-display); font-size: 1.1rem; min-height: 1.6em; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">← All games</a>
+  <header><h1>Jewel Popper</h1><p>Tap a group of 3 or more touching jewels of the same color to pop them. Jewels above fall down and empty columns slide left. A group of n jewels scores (n − 2)², so wait for big groups. Clear the whole board for a 1,000 point bonus.</p></header>
+  <div class="game">
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-label="Jewel board"></canvas>
+      <div class="overlay" id="ov" hidden><div><h2 id="ovT">No more moves</h2><p id="ovP"></p><button class="btn" id="again">New game</button></div></div>
+    </div>
+    <div class="side">
+      <div class="stats"><div class="stat"><b id="sc">0</b><span>Score</span></div><div class="stat"><b id="left">0</b><span>Jewels left</span></div><div class="stat"><b id="best">0</b><span>Best</span></div></div>
+      <div id="sel" aria-live="polite"></div>
+      <div class="panel">
+        <p class="label">Colors</p>
+        <div class="row" id="colors"><button class="chip" data-n="4">4 · Easy</button><button class="chip" data-n="5">5 · Normal</button><button class="chip" data-n="6">6 · Hard</button></div>
+      </div>
+      <div class="row"><button class="btn ghost" id="undo">Undo</button><button class="btn" id="new">New game</button></div>
+      <p class="help">On a computer, hover to preview a group and its score. On a phone, tap once to preview and tap again to pop.</p>
+    </div>
+  </div>
+</div>
+<script src="assets/games.js"></script>
+<script>
+const W = 10, H = 12, $ = id => document.getElementById(id), cv = $('cv');
+const PAL = ['#f43f5e', '#facc15', '#22c55e', '#3b82f6', '#a855f7', '#f97316'];
+const SHAPE = ['circle', 'diamond', 'square', 'hex', 'tri', 'star'];
+let ctx, cs, board, score, hist, hover = null, nColors = GN.get('jewels.colors', 5), best = GN.get('jewels.best_' + 5, 0), anim = [], coarse = matchMedia('(pointer: coarse)').matches, armed = null, nextId = 1;
+
+function size() { const w = $('stage').clientWidth - 6; cs = w / W; ctx = GN.fit(cv, w, cs * H); draw(); }
+function newGame() {
+  board = []; for (let x = 0; x < W; x++) { board.push([]); for (let y = 0; y < H; y++) board[x].push({ c: Math.floor(Math.random() * nColors), id: nextId++, vy: 0, vx: 0 }); }
+  score = 0; hist = []; hover = null; armed = null; best = GN.get('jewels.best_' + nColors, 0); $('ov').hidden = true; ui(); draw();
+}
+// board[x][y]: y=0 is the bottom.
+function at(x, y) { return board[x] && board[x][y]; }
+function group(x, y) {
+  const g0 = at(x, y); if (!g0) return [];
+  const seen = new Set([x + ',' + y]), out = [[x, y]], st = [[x, y]];
+  while (st.length) { const [a, b] = st.pop(); for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) { const nx = a + dx, ny = b + dy, k = nx + ',' + ny, g = at(nx, ny); if (g && g.c === g0.c && !seen.has(k)) { seen.add(k); out.push([nx, ny]); st.push([nx, ny]); } } }
+  return out;
+}
+function anyMoves() { for (let x = 0; x < board.length; x++) for (let y = 0; y < board[x].length; y++) if (group(x, y).length >= 3) return true; return false; }
+function count() { return board.reduce((s, c) => s + c.length, 0); }
+function pop(x, y) {
+  const g = group(x, y); if (g.length < 3) return false;
+  hist.push({ b: board.map(c => c.map(j => ({ ...j }))), s: score }); if (hist.length > 30) hist.shift();
+  const col = PAL[at(x, y).c];
+  g.forEach(([a, b]) => anim.push({ x: (a + .5) * cs, y: (H - b - .5) * cs, c: col, t: 0 }));
+  const kill = new Set(g.map(([a, b]) => a + ',' + b));
+  // Record old screen positions so jewels slide into place.
+  const oldPos = new Map(); board.forEach((c, a) => c.forEach((j, b) => oldPos.set(j.id, [a, b])));
+  board = board.map((c, a) => c.filter((_, b) => !kill.has(a + ',' + b))).filter(c => c.length);
+  board.forEach((c, a) => c.forEach((j, b) => { const [oa, ob] = oldPos.get(j.id); j.vx = (oa - a) * cs; j.vy = (ob - b) * cs; }));
+  score += (g.length - 2) ** 2;
+  if (!count()) { score += 1000; GN.toast('Board cleared! +1000'); }
+  hover = null; armed = null; ui();
+  if (!anyMoves()) setTimeout(end, 450);
+  kick(); return true;
+}
+function end() {
+  const left = count(); if (score > best) { best = score; GN.set('jewels.best_' + nColors, best); } ui();
+  $('ovT').textContent = left ? 'No more moves' : 'Perfect clear!';
+  $('ovP').textContent = `Final score ${score}` + (left ? ` with ${left} jewel${left === 1 ? '' : 's'} left.` : '.');
+  $('ov').hidden = false;
+}
+function ui() {
+  $('sc').textContent = score; $('left').textContent = count(); $('best').textContent = Math.max(best, score); $('undo').disabled = !hist.length;
+  const g = hover ? group(...hover) : [];
+  $('sel').textContent = g.length >= 3 ? `${g.length} jewels → +${(g.length - 2) ** 2}` : g.length ? 'Need 3 or more' : '';
+}
+let raf = 0;
+function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+function frame() {
+  raf = 0; let busy = false;
+  board.forEach(c => c.forEach(j => { if (j.vx || j.vy) { j.vx *= .72; j.vy *= .72; if (Math.abs(j.vx) < .5) j.vx = 0; if (Math.abs(j.vy) < .5) j.vy = 0; busy = true; } }));
+  anim.forEach(a => a.t += 1 / 18); anim = anim.filter(a => a.t < 1); if (anim.length) busy = true;
+  draw(); if (busy) kick();
+}
+function gem(x, y, r, c, shape, lit) {
+  ctx.save(); ctx.translate(x, y);
+  const grd = ctx.createRadialGradient(-r * .35, -r * .35, r * .1, 0, 0, r * 1.1);
+  grd.addColorStop(0, '#fff'); grd.addColorStop(.25, c); grd.addColorStop(1, shade(c));
+  ctx.fillStyle = grd; ctx.beginPath();
+  if (shape === 'circle') ctx.arc(0, 0, r, 0, 7);
+  else if (shape === 'diamond') { ctx.moveTo(0, -r * 1.1); ctx.lineTo(r, 0); ctx.lineTo(0, r * 1.1); ctx.lineTo(-r, 0); }
+  else if (shape === 'square') ctx.roundRect ? ctx.roundRect(-r * .88, -r * .88, r * 1.76, r * 1.76, r * .3) : ctx.rect(-r * .88, -r * .88, r * 1.76, r * 1.76);
+  else if (shape === 'hex') for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i + Math.PI / 6; ctx[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
+  else if (shape === 'tri') { ctx.moveTo(0, -r * 1.05); ctx.lineTo(r * 1.05, r * .8); ctx.lineTo(-r * 1.05, r * .8); }
+  else for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, rr = i % 2 ? r * .5 : r * 1.08; ctx[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr); }
+  ctx.closePath(); ctx.fill();
+  if (lit) { ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke(); }
+  ctx.restore();
+}
+function shade(hex) { const n = parseInt(hex.slice(1), 16), f = .55; return `rgb(${(n >> 16) * f | 0},${(n >> 8 & 255) * f | 0},${(n & 255) * f | 0})`; }
+function draw() {
+  if (!ctx || !board) return;
+  const dark = matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light';
+  ctx.fillStyle = dark ? '#1a1030' : '#2a1850'; ctx.fillRect(0, 0, cs * W, cs * H);
+  for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) if ((x + y) % 2) { ctx.fillStyle = '#ffffff08'; ctx.fillRect(x * cs, y * cs, cs, cs); }
+  const g = hover ? group(...hover) : [], hl = g.length >= 3 ? new Set(g.map(p => p + '')) : new Set();
+  if (hl.size) { ctx.fillStyle = '#ffffff22'; g.forEach(([a, b]) => { GN.rr(ctx, a * cs + 1, (H - b - 1) * cs + 1, cs - 2, cs - 2, cs * .2); ctx.fill(); }); }
+  board.forEach((c, a) => c.forEach((j, b) => {
+    const lit = hl.has(a + ',' + b), s = lit ? 1.08 : 1;
+    gem((a + .5) * cs + j.vx, (H - b - .5) * cs - j.vy, cs * .36 * s, PAL[j.c], SHAPE[j.c], lit);
+  }));
+  anim.forEach(p => { ctx.globalAlpha = 1 - p.t; ctx.strokeStyle = p.c; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x, p.y, cs * (.3 + p.t * .5), 0, 7); ctx.stroke();
+    for (let i = 0; i < 5; i++) { const a = i * 1.257 + p.x; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x + Math.cos(a) * cs * p.t * .8, p.y + Math.sin(a) * cs * p.t * .8, 3, 0, 7); ctx.fill(); } });
+  ctx.globalAlpha = 1;
+}
+function cellAt(e) { const r = cv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / cs), y = H - 1 - Math.floor((e.clientY - r.top) / cs); return at(x, y) ? [x, y] : null; }
+cv.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const c = cellAt(e); if ((c + '') !== (hover + '')) { hover = c; ui(); draw(); } });
+cv.addEventListener('pointerleave', () => { hover = null; ui(); draw(); });
+cv.addEventListener('click', e => {
+  const c = cellAt(e); if (!c) return;
+  const g = group(...c);
+  if (coarse) { // first tap previews, second tap on the same group pops
+    if (armed && g.some(p => p + '' === armed + '') && g.length >= 3) { pop(...c); return; }
+    hover = c; armed = c; ui(); draw(); return;
+  }
+  if (!pop(...c)) GN.toast('Pick a group of 3 or more');
+});
+$('undo').onclick = () => { const h = hist.pop(); if (!h) return; board = h.b; score = h.s; $('ov').hidden = true; hover = null; ui(); draw(); };
+$('new').onclick = $('again').onclick = newGame;
+document.querySelectorAll('#colors .chip').forEach(b => {
+  b.setAttribute('aria-pressed', +b.dataset.n === nColors);
+  b.onclick = () => { nColors = +b.dataset.n; GN.set('jewels.colors', nColors); document.querySelectorAll('#colors .chip').forEach(c => c.setAttribute('aria-pressed', c === b)); newGame(); };
+});
+newGame(); new ResizeObserver(size).observe($('stage')); size();
+</script>
+</body>
+</html>

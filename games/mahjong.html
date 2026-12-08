@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Mahjong Solitaire · Game Night</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/games.css">
+<style>
+  :root { --page-accent: var(--c-mahjong); }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .stage { position: relative; border-radius: 18px; overflow: hidden; border: 3px solid var(--accent); box-shadow: 0 6px 0 color-mix(in srgb, var(--accent) 45%, transparent);
+           background: radial-gradient(ellipse at 50% 35%, #be123c, #7f1d1d); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .stage { background: radial-gradient(ellipse at 50% 35%, #7f1d1d, #3b0a14); } }
+  :root[data-theme="dark"] .stage { background: radial-gradient(ellipse at 50% 35%, #7f1d1d, #3b0a14); }
+  canvas { display: block; margin: 0 auto; cursor: pointer; touch-action: manipulation; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">← All games</a>
+  <header><h1>Mahjong Solitaire</h1><p>Clear the board by matching pairs of identical tiles. You can only pick a tile that is free: nothing on top of it, and nothing touching its left or right side. Every deal can be cleared, but the order you pick pairs matters.</p></header>
+  <div class="bar">
+    <div class="stats"><div class="stat"><b id="left">0</b><span>Tiles left</span></div><div class="stat"><b id="pairs">0</b><span>Moves open</span></div><div class="stat"><b id="tm">0:00</b><span>Time</span></div></div>
+    <div class="row">
+      <button class="chip" id="freeB" aria-pressed="true">Dim blocked</button>
+      <button class="btn ghost" id="hintB">Hint</button>
+      <button class="btn ghost" id="undo">Undo</button>
+      <button class="btn ghost" id="shuf">Shuffle</button>
+      <button class="btn" id="new">New game</button>
+    </div>
+  </div>
+  <div class="stage" id="stage">
+    <canvas id="cv" aria-label="Mahjong board"></canvas>
+    <div class="overlay" id="ov" hidden><div><h2 id="ovT"></h2><p id="ovP"></p><div class="row" style="justify-content:center"><button class="btn ghost" id="ovShuf">Shuffle</button><button class="btn" id="ovNew">New game</button></div></div></div>
+  </div>
+</div>
+<script src="assets/games.js"></script>
+<script>
+const $ = id => document.getElementById(id), cv = $('cv');
+// Layout in half-tile units: each tile covers 2×2 units on its layer.
+const LAYOUT = [];
+for (let x = 0; x <= 18; x += 2) for (let y = 0; y <= 10; y += 2) LAYOUT.push([x, y, 0]);
+for (let x = 2; x <= 16; x += 2) for (let y = 2; y <= 8; y += 2) LAYOUT.push([x, y, 1]);
+for (let x = 4; x <= 14; x += 2) for (let y = 4; y <= 6; y += 2) LAYOUT.push([x, y, 2]);
+for (let x = 6; x <= 12; x += 2) LAYOUT.push([x, 5, 3]);
+// 27 kinds × 4 = 108 tiles: dots, bamboo, characters 1–9.
+const KINDS = []; for (const suit of ['dot', 'bam', 'chr']) for (let n = 1; n <= 9; n++) KINDS.push({ suit, n });
+let portrait = false, tiles, sel = null, hist, secs, timer, dimBlocked = GN.get('mj.dim', true), flash = [], ctx, G = {};
+
+function blockedBy(t, set) {
+  for (const u of set) if (u !== t && u.z === t.z + 1 && Math.abs(u.x - t.x) < 2 && Math.abs(u.y - t.y) < 2) return true;
+  let L = false, R = false;
+  for (const u of set) if (u !== t && u.z === t.z && Math.abs(u.y - t.y) < 2) { if (u.x === t.x - 2) L = true; if (u.x === t.x + 2) R = true; }
+  return L && R;
+}
+const isFree = (t, set = live()) => !blockedBy(t, set);
+const live = () => tiles.filter(t => !t.gone);
+
+// Deal that is always solvable: fill positions in reverse by repeatedly removing two free tiles and giving them a pair.
+function assign(positions, pairKinds) {
+  for (let attempt = 0; attempt < 300; attempt++) {
+    const rest = positions.slice(), kinds = GN.shuffle(pairKinds.slice()), out = new Map(); let ok = true;
+    while (rest.length) {
+      const free = rest.filter(t => !blockedBy(t, rest));
+      if (free.length < 2) { ok = false; break; }
+      // Prefer higher tiles a little so stacks don't get stranded.
+      free.sort((a, b) => (b.z - a.z) + (Math.random() - .5) * 2.5);
+      const a = free[0], b = free[1 + Math.floor(Math.random() * Math.min(free.length - 1, 4))];
+      const k = kinds.pop(); out.set(a, k); out.set(b, k);
+      rest.splice(rest.indexOf(a), 1); rest.splice(rest.indexOf(b), 1);
+    }
+    if (ok) { out.forEach((k, t) => t.k = k); return true; }
+  }
+  return false;
+}
+function newGame() {
+  portrait = $('stage').clientWidth < 640; // tall layout on phones so tiles stay big enough to tap
+  tiles = LAYOUT.map(([x, y, z], i) => portrait ? { x: y, y: x, z, i, k: 0, gone: false } : { x, y, z, i, k: 0, gone: false });
+  const pairKinds = []; KINDS.forEach((_, k) => pairKinds.push(k, k));
+  assign(tiles, pairKinds);
+  sel = null; hist = []; secs = 0; clearInterval(timer); timer = null; $('ov').hidden = true; size(); ui();
+}
+function freePairs() {
+  const f = live().filter(t => isFree(t)), by = {}, out = [];
+  f.forEach(t => (by[t.k] = by[t.k] || []).push(t));
+  Object.values(by).forEach(g => { if (g.length > 1) out.push([g[0], g[1]]); });
+  return out;
+}
+function ui() {
+  const n = live().length, fp = n ? freePairs().length : 0;
+  $('left').textContent = n; $('pairs').textContent = fp; $('tm').textContent = GN.fmtTime(secs); $('undo').disabled = !hist.length;
+  $('freeB').setAttribute('aria-pressed', dimBlocked);
+  if (!n) { clearInterval(timer); timer = null; $('ovT').textContent = 'Cleared!'; $('ovP').textContent = `All 108 tiles in ${GN.fmtTime(secs)}.`; $('ovShuf').hidden = true; $('ov').hidden = false; }
+  else if (!fp) { $('ovT').textContent = 'No more moves'; $('ovP').textContent = 'Shuffle the tiles that are left, undo, or start over.'; $('ovShuf').hidden = false; $('ov').hidden = false; }
+}
+function size() {
+  const W = Math.min($('stage').clientWidth - 6, 980);
+  const cols = portrait ? 12 : 20, rows = portrait ? 20 : 12, depthL = 4;
+  const hu = Math.floor(W / (cols + 1.6));  // horizontal half-unit in px
+  const vu = Math.round(hu * 1.3);          // vertical half-unit
+  const d = Math.max(3, Math.round(hu * 0.28)); // layer offset
+  G = { hu, vu, d, ox: Math.round((W - cols * hu) / 2 + d * 1.5), oy: Math.round(d * depthL + 12) };
+  ctx = GN.fit(cv, W, rows * vu + G.oy + d + 16); draw();
+}
+function rect(t) { const { hu, vu, d, ox, oy } = G; return { x: ox + t.x * hu - t.z * d, y: oy + t.y * vu - t.z * d, w: hu * 2, h: vu * 2 }; }
+function draw() {
+  if (!ctx || !tiles) return;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const L = live(), order = L.slice().sort((a, b) => a.z - b.z || a.x - b.x || a.y - b.y);
+  for (const t of order) {
+    const r = rect(t), d = G.d, free = isFree(t, L);
+    // side / depth
+    ctx.fillStyle = '#d9b46a'; GN.rr(ctx, r.x + 2, r.y + 2, r.w + d - 2, r.h + d - 2, 6); ctx.fill();
+    ctx.fillStyle = '#9a7a3a'; GN.rr(ctx, r.x + d * .55, r.y + d * .55, r.w + d * .45, r.h + d * .45, 6); ctx.fill();
+    // face
+    const s = t === sel, f = flash.includes(t);
+    ctx.fillStyle = s ? '#fde047' : f ? '#bef264' : '#fffaf0'; GN.rr(ctx, r.x, r.y, r.w - 1, r.h - 1, 6); ctx.fill();
+    ctx.strokeStyle = '#0003'; ctx.lineWidth = 1; ctx.stroke();
+    face(KINDS[t.k], r.x + 2, r.y + 2, r.w - 5, r.h - 5);
+    if (dimBlocked && !free && !s) { ctx.fillStyle = '#0000004a'; GN.rr(ctx, r.x, r.y, r.w - 1, r.h - 1, 6); ctx.fill(); }
+  }
+}
+const PAT = {
+  1: [[.5, .5]], 2: [[.5, .27], [.5, .73]], 3: [[.25, .2], [.5, .5], [.75, .8]], 4: [[.28, .27], [.72, .27], [.28, .73], [.72, .73]],
+  5: [[.28, .22], [.72, .22], [.5, .5], [.28, .78], [.72, .78]], 6: [[.3, .2], [.7, .2], [.3, .5], [.7, .5], [.3, .8], [.7, .8]],
+  7: [[.2, .13], [.5, .25], [.8, .37], [.3, .62], [.7, .62], [.3, .86], [.7, .86]],
+  8: [[.3, .13], [.7, .13], [.3, .38], [.7, .38], [.3, .62], [.7, .62], [.3, .87], [.7, .87]],
+  9: [[.22, .18], [.5, .18], [.78, .18], [.22, .5], [.5, .5], [.78, .5], [.22, .82], [.5, .82], [.78, .82]],
+};
+const NUM = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+function face(k, x, y, w, h) {
+  ctx.save();
+  if (k.suit === 'dot') {
+    const r = Math.min(w, h) * (k.n === 1 ? .3 : k.n <= 4 ? .16 : k.n <= 6 ? .13 : .11);
+    PAT[k.n].forEach(([px, py], i) => {
+      const cx = x + px * w, cy = y + py * h, col = k.n === 1 ? '#dc2626' : ['#2563eb', '#dc2626', '#16a34a'][(i + k.n) % 3];
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill();
+      ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.arc(cx, cy, r * .45, 0, 7); ctx.fill();
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(cx, cy, r * .2, 0, 7); ctx.fill();
+    });
+  } else if (k.suit === 'bam') {
+    if (k.n === 1) { // a little bird
+      const cx = x + w / 2, cy = y + h / 2;
+      ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.ellipse(cx, cy + h * .05, w * .26, h * .2, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(cx + w * .2, cy - h * .16, w * .13, 0, 7); ctx.fill();
+      ctx.fillStyle = '#2563eb'; ctx.beginPath(); ctx.moveTo(cx - w * .2, cy); ctx.lineTo(cx - w * .42, cy - h * .2); ctx.lineTo(cx - w * .38, cy + h * .12); ctx.fill();
+      ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(cx + w * .23, cy - h * .18, w * .03, 0, 7); ctx.fill();
+    } else {
+      const sw = w * (k.n <= 6 ? .13 : .1), sh = h * (k.n <= 4 ? .34 : k.n <= 6 ? .26 : .22);
+      PAT[k.n].forEach(([px, py], i) => {
+        const cx = x + px * w, cy = y + py * h;
+        ctx.fillStyle = (k.n === 5 || k.n === 9) && i === Math.floor(k.n / 2) ? '#dc2626' : i % 3 === 2 && k.n > 6 ? '#2563eb' : '#15803d';
+        GN.rr(ctx, cx - sw / 2, cy - sh / 2, sw, sh, sw / 2); ctx.fill();
+        ctx.fillStyle = '#fffaf0aa'; ctx.fillRect(cx - sw / 2, cy - 1, sw, 2);
+      });
+    }
+  } else {
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#1e3a8a'; ctx.font = `700 ${h * .36}px "Noto Serif SC", "Songti SC", "SimSun", serif`; ctx.fillText(NUM[k.n], x + w / 2, y + h * .3);
+    ctx.fillStyle = '#dc2626'; ctx.font = `700 ${h * .38}px "Noto Serif SC", "Songti SC", "SimSun", serif`; ctx.fillText('萬', x + w / 2, y + h * .72);
+  }
+  ctx.restore();
+}
+function hit(e) {
+  const b = cv.getBoundingClientRect(), px = e.clientX - b.left, py = e.clientY - b.top;
+  const order = live().sort((a, b) => b.z - a.z || b.x - a.x || b.y - a.y);
+  return order.find(t => { const r = rect(t); return px >= r.x && px < r.x + r.w && py >= r.y && py < r.y + r.h; });
+}
+cv.addEventListener('click', e => {
+  const t = hit(e); if (!t) { sel = null; draw(); return; }
+  if (!isFree(t)) { GN.toast('That tile is blocked'); return; }
+  if (!timer) timer = setInterval(() => { secs++; $('tm').textContent = GN.fmtTime(secs); }, 1000);
+  if (sel === t) sel = null;
+  else if (sel && sel.k === t.k) { hist.push([sel, t]); sel.gone = t.gone = true; sel = null; ui(); }
+  else sel = t;
+  draw();
+});
+$('undo').onclick = () => { const h = hist.pop(); if (!h) return; h.forEach(t => t.gone = false); sel = null; $('ov').hidden = true; ui(); draw(); };
+$('hintB').onclick = () => {
+  const p = freePairs(); if (!p.length) return ui();
+  flash = p[Math.floor(Math.random() * p.length)]; draw(); setTimeout(() => { flash = []; draw(); }, 900);
+};
+function shuffle() {
+  const L = live(), counts = {}; L.forEach(t => counts[t.k] = (counts[t.k] || 0) + 1);
+  const pk = []; Object.entries(counts).forEach(([k, c]) => { for (let i = 0; i < c / 2; i++) pk.push(+k); });
+  if (!assign(L, pk)) { const ks = GN.shuffle(L.map(t => t.k)); L.forEach((t, i) => t.k = ks[i]); }
+  hist = []; sel = null; $('ov').hidden = true; ui(); draw(); GN.toast('Shuffled');
+}
+$('shuf').onclick = $('ovShuf').onclick = shuffle;
+$('new').onclick = $('ovNew').onclick = newGame;
+$('freeB').onclick = () => { dimBlocked = !dimBlocked; GN.set('mj.dim', dimBlocked); ui(); draw(); };
+new ResizeObserver(size).observe($('stage'));
+newGame();
+</script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Snake · Game Night</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/games.css">
+<style>
+  :root { --page-accent: var(--c-snake); }
+  .game { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 18px; align-items: start; }
+  @media (max-width: 760px) { .game { grid-template-columns: minmax(0, 1fr); } }
+  .stage { position: relative; border-radius: 16px; overflow: hidden; touch-action: none; justify-self: center; width: 100%; max-width: 560px;
+           box-shadow: 0 6px 0 color-mix(in srgb, var(--accent) 50%, transparent); border: 3px solid var(--accent); }
+  canvas { display: block; width: 100%; }
+  .side { display: grid; gap: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">← All games</a>
+  <header><h1>Snake</h1><p>Eat the fruit to grow. Hitting a wall or your own tail ends the game. The snake speeds up as it grows.</p></header>
+  <div class="game">
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-label="Snake board"></canvas>
+      <div class="overlay" id="ov"><div><h2 id="ovT">Snake</h2><p id="ovP">Arrow keys, WASD, or drag on the board to steer.</p><button class="btn" id="go">Start</button></div></div>
+    </div>
+    <div class="side">
+      <div class="stats"><div class="stat"><b id="sc">0</b><span>Score</span></div><div class="stat"><b id="best">0</b><span>Best</span></div><div class="stat"><b id="len">3</b><span>Length</span></div></div>
+      <div class="panel">
+        <p class="label">Speed</p>
+        <div class="row" id="speeds"><button class="chip" data-s="0">Easy</button><button class="chip" data-s="1">Normal</button><button class="chip" data-s="2">Fast</button></div>
+      </div>
+      <div class="pad" aria-label="Direction buttons">
+        <span></span><button data-d="up" aria-label="Up">▲</button><span></span>
+        <button data-d="left" aria-label="Left">◀</button><button data-d="down" aria-label="Down">▼</button><button data-d="right" aria-label="Right">▶</button>
+      </div>
+      <div class="row"><button class="btn ghost" id="pause">Pause</button><button class="btn ghost" id="restart">Restart</button></div>
+      <p class="help"><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to steer, <kbd>Space</kbd> to pause. On a phone, drag your finger in the direction you want to go.</p>
+    </div>
+  </div>
+</div>
+<script src="assets/games.js"></script>
+<script>
+const N = 20, cv = document.getElementById('cv'), stage = document.getElementById('stage');
+const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+const SPEEDS = [170, 120, 80];
+let ctx, cell, snake, dir, queue, food, score, alive, running, paused, acc, last, speed = GN.get('snake.speed', 1), best = GN.get('snake.best', 0);
+const $ = id => document.getElementById(id);
+
+function size() {
+  const w = stage.clientWidth - 6; cell = w / N; ctx = GN.fit(cv, w, w); draw();
+}
+function reset() {
+  snake = [[6, 10], [5, 10], [4, 10]]; dir = 'right'; queue = []; score = 0; alive = true; paused = false; acc = 0;
+  placeFood(); ui();
+}
+function placeFood() {
+  const free = []; for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) if (!snake.some(s => s[0] === x && s[1] === y)) free.push([x, y]);
+  food = free[Math.floor(Math.random() * free.length)];
+  food.hue = [48, 0, 330, 25, 190][Math.floor(Math.random() * 5)];
+}
+function turn(d) {
+  const lastDir = queue.length ? queue[queue.length - 1] : dir;
+  if (d === lastDir) return;
+  const [a, b] = DIRS[d], [c, e] = DIRS[lastDir];
+  if (a === -c && b === -e) return;
+  if (queue.length < 3) queue.push(d);
+  if (!running && alive) start();
+}
+function step() {
+  if (queue.length) dir = queue.shift();
+  const [dx, dy] = DIRS[dir], h = snake[0], nx = h[0] + dx, ny = h[1] + dy;
+  const eating = food && nx === food[0] && ny === food[1];
+  const body = eating ? snake : snake.slice(0, -1);
+  if (nx < 0 || ny < 0 || nx >= N || ny >= N || body.some(s => s[0] === nx && s[1] === ny)) return die();
+  snake.unshift([nx, ny]);
+  if (eating) { score += 10 + Math.floor(snake.length / 5); placeFood(); } else snake.pop();
+  ui();
+}
+function die() {
+  alive = false; running = false;
+  if (score > best) { best = score; GN.set('snake.best', best); }
+  ui(); draw();
+  $('ovT').textContent = 'Game over'; $('ovP').textContent = `You scored ${score} with a snake ${snake.length} long.`; $('go').textContent = 'Play again'; $('ov').hidden = false;
+}
+function start() { if (!alive) reset(); running = true; paused = false; $('ov').hidden = true; last = performance.now(); const g = ++gen; requestAnimationFrame(t => loop(t, g)); }
+let gen = 0;
+function loop(t, g) {
+  if (!running || g !== gen) return;
+  if (!paused) { acc += t - last; const iv = Math.max(SPEEDS[speed] - snake.length * 1.2, SPEEDS[speed] * 0.55); while (acc >= iv && running) { acc -= iv; step(); } }
+  last = t; draw(); if (running) requestAnimationFrame(t2 => loop(t2, g));
+}
+function ui() { $('sc').textContent = score; $('best').textContent = best; $('len').textContent = snake.length; $('pause').textContent = paused ? 'Resume' : 'Pause'; }
+
+function draw() {
+  if (!ctx || !snake) return;
+  const W = cell * N, dark = matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light';
+  for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) { ctx.fillStyle = (x + y) % 2 ? (dark ? '#183324' : '#bff0cf') : (dark ? '#1d3d2b' : '#d3f7de'); ctx.fillRect(x * cell, y * cell, cell + 0.5, cell + 0.5); }
+  if (food) {
+    const fx = (food[0] + .5) * cell, fy = (food[1] + .5) * cell, pulse = 1 + Math.sin(performance.now() / 180) * 0.06;
+    ctx.fillStyle = `hsl(${food.hue} 90% 55%)`; ctx.beginPath(); ctx.arc(fx, fy, cell * 0.38 * pulse, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff8'; ctx.beginPath(); ctx.arc(fx - cell * .12, fy - cell * .12, cell * .1, 0, 7); ctx.fill();
+    ctx.fillStyle = '#15803d'; ctx.fillRect(fx - 1, fy - cell * .5, 2.5, cell * .18);
+  }
+  const n = snake.length;
+  snake.forEach((s, i) => {
+    const t = i / Math.max(n - 1, 1);
+    ctx.fillStyle = `hsl(${140 - t * 40} 75% ${42 + t * 12}%)`;
+    const pad = i === 0 ? cell * 0.04 : cell * 0.1;
+    GN.rr(ctx, s[0] * cell + pad, s[1] * cell + pad, cell - pad * 2, cell - pad * 2, cell * 0.3); ctx.fill();
+    if (i > 0) { // bridge to previous segment
+      const p = snake[i - 1]; const mx = Math.min(s[0], p[0]), my = Math.min(s[1], p[1]);
+      ctx.fillRect(mx * cell + (s[0] !== p[0] ? cell / 2 : pad), my * cell + (s[1] !== p[1] ? cell / 2 : pad), s[0] !== p[0] ? cell : cell - pad * 2, s[1] !== p[1] ? cell : cell - pad * 2);
+    }
+  });
+  const h = snake[0], [dx, dy] = DIRS[dir], cx = (h[0] + .5) * cell, cy = (h[1] + .5) * cell;
+  [[-1], [1]].forEach(([k]) => {
+    const ex = cx + dx * cell * .15 + (-dy) * k * cell * .2, ey = cy + dy * cell * .15 + dx * k * cell * .2;
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex, ey, cell * .13, 0, 7); ctx.fill();
+    ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(ex + dx * cell * .04, ey + dy * cell * .04, cell * .07, 0, 7); ctx.fill();
+  });
+  if (!alive) { ctx.fillStyle = '#0003'; ctx.fillRect(0, 0, W, W); }
+}
+
+document.addEventListener('keydown', e => {
+  const k = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right' }[e.key];
+  if (k) { e.preventDefault(); turn(k); }
+  else if (e.key === ' ') { e.preventDefault(); if (!running) start(); else { paused = !paused; ui(); } }
+  else if (e.key === 'Enter' && !running) start();
+});
+// Drag / swipe to steer: every 18px of movement picks a direction, so you can steer continuously.
+let touch = null;
+stage.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; touch = { x: e.clientX, y: e.clientY }; stage.setPointerCapture(e.pointerId); });
+stage.addEventListener('pointermove', e => {
+  if (!touch) return; const dx = e.clientX - touch.x, dy = e.clientY - touch.y;
+  if (Math.hypot(dx, dy) < 18) return;
+  turn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+  touch = { x: e.clientX, y: e.clientY };
+});
+['pointerup', 'pointercancel'].forEach(ev => stage.addEventListener(ev, () => touch = null));
+document.querySelectorAll('.pad button').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); turn(b.dataset.d); }));
+$('go').onclick = start;
+$('restart').onclick = () => { running = false; reset(); start(); };
+$('pause').onclick = () => { if (running) { paused = !paused; ui(); } };
+document.querySelectorAll('#speeds .chip').forEach(b => {
+  b.setAttribute('aria-pressed', +b.dataset.s === speed);
+  b.onclick = () => { speed = +b.dataset.s; GN.set('snake.speed', speed); document.querySelectorAll('#speeds .chip').forEach(c => c.setAttribute('aria-pressed', c === b)); b.blur(); };
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && running) { paused = true; ui(); } });
+reset(); new ResizeObserver(size).observe(stage); size();
+</script>
+</body>
+</html>

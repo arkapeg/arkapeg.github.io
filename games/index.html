@@ -1,0 +1,130 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Game Night</title>
+<meta name="description" content="Simple games to play with friends and family: Scrabble-style word game, Snake, Mahjong, Solitaire, Jewel Popper and Block Drop.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/games.css">
+<style>
+  .intro h1 { display: inline-block; font-size: clamp(2.4rem, 6vw, 3.6rem); background: linear-gradient(90deg, var(--c-mahjong), var(--c-scrabble) 30%, var(--c-snake) 55%, var(--c-blocks) 78%, var(--c-jewels)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+  .card { --c: var(--accent); display: grid; grid-template-rows: auto auto auto 1fr auto; gap: 4px; text-decoration: none; color: var(--ink);
+          background: var(--surface); border: 2px solid color-mix(in srgb, var(--c) 35%, var(--rule)); border-radius: 18px; padding: 12px 12px 16px;
+          box-shadow: 0 5px 0 color-mix(in srgb, var(--c) 45%, transparent); transition: transform .15s, box-shadow .15s; }
+  .card:hover { transform: translateY(-3px) rotate(-.4deg); box-shadow: 0 8px 0 color-mix(in srgb, var(--c) 55%, transparent); }
+  .card:focus-visible { outline: 3px solid var(--c); outline-offset: 3px; }
+  .card svg { width: 100%; height: auto; aspect-ratio: 2 / 1; display: block; border-radius: 12px;
+              background: linear-gradient(135deg, var(--c), var(--c2, #ff5fa2)); }
+  .card .tag { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--c); font-weight: 700; margin-top: 8px; padding: 0 4px; }
+  .card h2 { font-family: var(--f-display); font-weight: 600; font-size: 1.45rem; margin: 0; line-height: 1.15; padding: 0 4px; }
+  .card p { margin: 0; color: var(--muted); font-size: 0.92rem; padding: 0 4px; }
+  .card .go { justify-self: start; margin: 8px 4px 0; font-weight: 700; font-size: 0.9rem; background: var(--c); color: var(--on-accent); padding: 5px 14px; border-radius: 999px; }
+  .soon { border: 2px dashed var(--rule); border-radius: 18px; display: grid; place-items: center; text-align: center; padding: 24px; color: var(--muted); min-height: 160px; }
+  .soon b { display: block; font-family: var(--f-display); font-size: 1.3rem; color: var(--ink); }
+  footer { color: var(--muted); font-size: 0.85rem; }
+  .w { fill: #fff; } .ws { stroke: #fff; } .wt { fill: #ffffffcc; }
+</style>
+<div class="wrap">
+  <header class="intro">
+    <h1>Game Night</h1>
+    <p>Simple games to play with friends and family. Pass one device around the table, or put it on the big screen. Everything works on phones, tablets and laptops, with touch or keyboard.</p>
+  </header>
+
+  <nav class="grid" aria-label="Games">
+    <a class="card" href="scrabble.html" style="--c: var(--c-scrabble); --c2: #fb7185">
+      <svg viewBox="0 0 200 100" aria-hidden="true">
+        <g font-family="Fredoka, sans-serif" font-weight="700" font-size="22" text-anchor="middle">
+          <rect x="22" y="34" width="32" height="32" rx="5" class="w"/><text x="38" y="58" fill="#b45309">W</text>
+          <rect x="58" y="34" width="32" height="32" rx="5" class="w"/><text x="74" y="58" fill="#b45309">O</text>
+          <rect x="94" y="34" width="32" height="32" rx="5" class="w"/><text x="110" y="58" fill="#b45309">R</text>
+          <rect x="130" y="34" width="32" height="32" rx="5" class="w"/><text x="146" y="58" fill="#b45309">D</text>
+          <rect x="94" y="70" width="32" height="26" rx="5" class="wt"/><rect x="94" y="4" width="32" height="26" rx="5" class="wt"/>
+        </g>
+      </svg>
+      <div class="tag">Word game · 2–4 players</div>
+      <h2>Word Tiles (Scrabble)</h2>
+      <p>The classic crossword tile game. Pass-and-play with up to four people, with an optional dictionary check.</p>
+      <span class="go">Play →</span>
+    </a>
+
+    <a class="card" href="snake.html" style="--c: var(--c-snake); --c2: #a3e635">
+      <svg viewBox="0 0 200 100" aria-hidden="true">
+        <rect x="8" y="8" width="184" height="84" rx="6" fill="none" class="ws" stroke-width="3" stroke-dasharray="2 6"/>
+        <path d="M30 70 H90 V40 H140 V60" fill="none" class="ws" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="140" cy="62" r="3" fill="#14532d"/>
+        <circle cx="168" cy="30" r="7" fill="#fde047"/>
+      </svg>
+      <div class="tag">Arcade · 1 player</div>
+      <h2>Snake</h2>
+      <p>Eat, grow, and don't hit the walls or yourself. Arrow keys, or drag your finger to steer.</p>
+      <span class="go">Play →</span>
+    </a>
+
+    <a class="card" href="mahjong.html" style="--c: var(--c-mahjong); --c2: #f97316">
+      <svg viewBox="0 0 200 100" aria-hidden="true">
+        <g font-family="serif" font-weight="700" font-size="22" text-anchor="middle">
+          <rect x="40" y="30" width="30" height="40" rx="4" fill="#fde68a"/><rect x="36" y="26" width="30" height="40" rx="4" class="w"/><text x="51" y="54" fill="#be123c">中</text>
+          <rect x="88" y="30" width="30" height="40" rx="4" fill="#fde68a"/><rect x="84" y="26" width="30" height="40" rx="4" class="w"/><text x="99" y="54" fill="#15803d">發</text>
+          <rect x="114" y="22" width="30" height="40" rx="4" fill="#fde68a"/><rect x="110" y="18" width="30" height="40" rx="4" class="w"/>
+          <g fill="#2563eb"><circle cx="119" cy="29" r="4"/><circle cx="131" cy="29" r="4"/><circle cx="125" cy="38" r="4"/><circle cx="119" cy="47" r="4"/><circle cx="131" cy="47" r="4"/></g>
+          <rect x="148" y="34" width="30" height="40" rx="4" fill="#fde68a"/><rect x="144" y="30" width="30" height="40" rx="4" class="w"/><text x="159" y="58" fill="#1f2937">東</text>
+        </g>
+      </svg>
+      <div class="tag">Puzzle · 1 player</div>
+      <h2>Mahjong Solitaire</h2>
+      <p>Match pairs of free tiles to clear the pyramid. Every deal can be solved.</p>
+      <span class="go">Play →</span>
+    </a>
+
+    <a class="card" href="solitaire.html" style="--c: var(--c-solitaire); --c2: #38bdf8">
+      <svg viewBox="0 0 200 100" aria-hidden="true">
+        <g font-family="Fredoka, sans-serif" font-weight="700" font-size="16">
+          <g transform="rotate(-14 80 60)"><rect x="56" y="22" width="44" height="62" rx="5" class="w"/><text x="62" y="40" fill="#111">K♠</text></g>
+          <g transform="rotate(0 100 60)"><rect x="78" y="18" width="44" height="62" rx="5" class="w"/><text x="84" y="36" fill="#dc2626">Q♥</text></g>
+          <g transform="rotate(14 120 60)"><rect x="100" y="22" width="44" height="62" rx="5" class="w"/><text x="106" y="40" fill="#111">J♣</text></g>
+        </g>
+      </svg>
+      <div class="tag">Cards · 1 player</div>
+      <h2>Solitaire</h2>
+      <p>Klondike: build the four suits from Ace to King. Drag cards or tap to move them.</p>
+      <span class="go">Play →</span>
+    </a>
+
+    <a class="card" href="jewels.html" style="--c: var(--c-jewels); --c2: #ec4899">
+      <svg viewBox="0 0 200 100" aria-hidden="true">
+        <g>
+          <circle cx="50" cy="30" r="11" fill="#facc15"/><circle cx="76" cy="30" r="11" fill="#22d3ee"/><circle cx="102" cy="30" r="11" fill="#fb7185"/><circle cx="128" cy="30" r="11" fill="#22d3ee"/><circle cx="154" cy="30" r="11" fill="#4ade80"/>
+          <circle cx="50" cy="56" r="11" fill="#4ade80"/><circle cx="76" cy="56" r="11" fill="#fb7185"/><circle cx="102" cy="56" r="11" fill="#fb7185"/><circle cx="128" cy="56" r="11" fill="#fb7185"/><circle cx="154" cy="56" r="11" fill="#facc15"/>
+          <circle cx="50" cy="82" r="11" fill="#22d3ee"/><circle cx="76" cy="82" r="11" fill="#facc15"/><circle cx="102" cy="82" r="11" fill="#4ade80"/><circle cx="128" cy="82" r="11" fill="#facc15"/><circle cx="154" cy="82" r="11" fill="#22d3ee"/>
+          <rect x="62" y="43" width="80" height="26" rx="13" fill="none" class="ws" stroke-width="3"/>
+        </g>
+      </svg>
+      <div class="tag">Puzzle · 1 player</div>
+      <h2>Jewel Popper</h2>
+      <p>Tap a group of 3 or more matching jewels to pop them. Bigger groups score much more.</p>
+      <span class="go">Play →</span>
+    </a>
+
+    <a class="card" href="blocks.html" style="--c: var(--c-blocks); --c2: #8b5cf6">
+      <svg viewBox="0 0 200 100" aria-hidden="true">
+        <g stroke="#0003" stroke-width="1.5">
+          <rect x="88" y="8" width="14" height="14" fill="#facc15"/><rect x="102" y="8" width="14" height="14" fill="#facc15"/><rect x="88" y="22" width="14" height="14" fill="#facc15"/><rect x="102" y="22" width="14" height="14" fill="#facc15"/>
+          <rect x="60" y="78" width="14" height="14" fill="#f472b6"/><rect x="74" y="78" width="14" height="14" fill="#f472b6"/><rect x="74" y="64" width="14" height="14" fill="#f472b6"/>
+          <rect x="88" y="78" width="14" height="14" fill="#4ade80"/><rect x="102" y="78" width="14" height="14" fill="#4ade80"/><rect x="116" y="78" width="14" height="14" fill="#22d3ee"/><rect x="130" y="78" width="14" height="14" fill="#22d3ee"/>
+          <rect x="116" y="64" width="14" height="14" fill="#22d3ee"/><rect x="130" y="64" width="14" height="14" fill="#22d3ee"/>
+        </g>
+      </svg>
+      <div class="tag">Arcade · 1 player</div>
+      <h2>Block Drop</h2>
+      <p>Falling-block puzzle in the style of Tetris. Rotate and drop pieces to clear full lines.</p>
+      <span class="go">Play →</span>
+    </a>
+
+    <div class="soon"><div><b>More games coming</b>Check back soon.</div></div>
+  </nav>
+
+  <footer>Best scores and unfinished games are saved in this browser. Works in light or dark mode. · <a href="/#projects">← More projects on arkapeg.com</a></footer>
+</div>
+
+</body></html>

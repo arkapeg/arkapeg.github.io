@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Word Tiles · Game Night</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/games.css">
+<style>
+  :root { --page-accent: var(--c-scrabble); --on-accent: #2a1600;
+          --sq: #f6ead2; --sq-line: #e3d2b0; --tw: #f43f5e; --dw: #f9a8d4; --tl: #3b82f6; --dl: #93c5fd; --tile: #fde68a; --tile-edge: #d97706; --tile-ink: #3b2306; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sq: #2c2440; --sq-line: #3c3256; --tw: #e11d48; --dw: #db2777; --tl: #2563eb; --dl: #0369a1; --on-accent: #1d1200; } }
+  :root[data-theme="dark"] { --sq: #2c2440; --sq-line: #3c3256; --tw: #e11d48; --dw: #db2777; --tl: #2563eb; --dl: #0369a1; --on-accent: #1d1200; }
+  .game { display: grid; grid-template-columns: minmax(0, 640px) minmax(240px, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 860px) { .game { grid-template-columns: minmax(0, 1fr); } }
+  .left { display: grid; gap: 12px; }
+  .board { display: grid; grid-template-columns: repeat(15, 1fr); gap: 2px; padding: 4px; background: var(--sq-line); border-radius: 12px; aspect-ratio: 1;
+           border: 3px solid var(--accent); box-shadow: 0 6px 0 color-mix(in srgb, var(--accent) 50%, transparent); user-select: none; -webkit-user-select: none; }
+  .cell { position: relative; background: var(--sq); border-radius: 3px; display: grid; place-items: center; font-family: var(--f-display); font-weight: 700;
+          font-size: calc(var(--cs) * 0.3); color: #fff; line-height: 1; text-align: center; cursor: pointer; min-width: 0; }
+  .cell.TW { background: var(--tw); } .cell.DW { background: var(--dw); color: #831843; } .cell.TL { background: var(--tl); } .cell.DL { background: var(--dl); color: #1e3a8a; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cell.DW, :root:not([data-theme="light"]) .cell.DL { color: #fff; } }
+  :root[data-theme="dark"] .cell.DW, :root[data-theme="dark"] .cell.DL { color: #fff; }
+  .cell.star { font-size: calc(var(--cs) * 0.6); }
+  .cell.target { outline: 2px dashed var(--accent); outline-offset: -2px; }
+  .tile { position: relative; background: linear-gradient(160deg, #fff3c4, var(--tile)); color: var(--tile-ink); border-radius: 5px; box-shadow: 0 2px 0 var(--tile-edge);
+          display: grid; place-items: center; font-family: var(--f-display); font-weight: 700; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .tile sub { position: absolute; right: 8%; bottom: 4%; font-size: .38em; font-family: var(--f-body); font-weight: 700; }
+  .tile.blank-l { color: #be185d; }
+  .board .tile { position: absolute; inset: 0; font-size: calc(var(--cs) * 0.58); border-radius: 3px; cursor: default; }
+  .board .tile.pending { background: linear-gradient(160deg, #fff, #bbf7d0); box-shadow: 0 0 0 2px #16a34a inset, 0 2px 0 #15803d; cursor: grab; }
+  .board .tile.last { box-shadow: 0 0 0 2px #f59e0b inset, 0 2px 0 var(--tile-edge); }
+  .rackwrap { position: relative; }
+  .rack { display: flex; gap: 6px; justify-content: center; padding: 10px; background: color-mix(in srgb, var(--accent) 22%, var(--surface)); border-radius: 14px; min-height: 72px; border: 2px solid color-mix(in srgb, var(--accent) 45%, var(--rule)); }
+  .rack .tile { width: min(52px, 12vw); aspect-ratio: 1; font-size: min(30px, 7vw); }
+  .rack .tile.sel { transform: translateY(-6px); box-shadow: 0 0 0 3px #16a34a, 0 4px 0 var(--tile-edge); }
+  .rack .tile.ex { background: linear-gradient(160deg, #fecdd3, #fb7185); }
+  .cover { position: absolute; inset: 0; border-radius: 14px; background: repeating-linear-gradient(45deg, var(--accent) 0 14px, color-mix(in srgb, var(--accent) 80%, #fff) 14px 28px);
+           display: grid; place-items: center; color: var(--on-accent); font-weight: 700; cursor: pointer; text-align: center; padding: 8px; border: 0; width: 100%; font-size: 1rem; }
+  .cover b { font-family: var(--f-display); font-size: 1.3rem; display: block; }
+  .cover[hidden] { display: none; }
+  .dragghost { position: fixed; pointer-events: none; z-index: 100; width: 52px; height: 52px; font-size: 30px; transform: translate(-50%, -60%) scale(1.1); opacity: .92; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .side { display: grid; gap: 12px; align-content: start; }
+  .players { display: grid; gap: 6px; }
+  .pl { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-radius: 12px; background: var(--surface); border: 2px solid var(--rule); font-weight: 700; }
+  .pl b { font-family: var(--f-display); font-size: 1.3rem; }
+  .pl.cur { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--surface)); }
+  .pl.cur::before { content: "▶ "; color: var(--accent); }
+  .preview { min-height: 2.6em; font-weight: 700; }
+  .preview .ok { color: var(--good); } .preview .err { color: var(--bad); }
+  .log { max-height: 220px; overflow: auto; font-size: .88rem; margin: 0; padding-left: 18px; color: var(--muted); }
+  .log li { margin-bottom: 2px; } .log b { color: var(--ink); }
+  .setup { max-width: 520px; display: grid; gap: 14px; }
+  .setup input[type=text] { font: inherit; padding: 8px 10px; border-radius: 10px; border: 2px solid var(--rule); background: var(--surface); color: var(--ink); width: 100%; }
+  .names { display: grid; gap: 8px; }
+  .check { display: flex; gap: 8px; align-items: flex-start; }
+  .check input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); }
+  dialog { border: 0; border-radius: 16px; padding: 18px; background: var(--surface); color: var(--ink); max-width: min(420px, calc(100vw - 32px)); box-shadow: 0 20px 50px #0005; }
+  dialog::backdrop { background: #0006; }
+  dialog h3 { font-family: var(--f-display); margin: 0 0 8px; color: var(--accent); font-size: 1.4rem; }
+  .letters { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 10px 0; }
+  .letters button { aspect-ratio: 1; border: 0; font-size: 1.2rem; }
+  .final li { font-size: 1.05rem; margin: 4px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">← All games</a>
+  <header><h1>Word Tiles</h1><p>A crossword tile game for 2–4 players on one device. Make words across or down that connect to tiles already on the board. Colored squares multiply letters (2L, 3L) or whole words (2W, 3W). Using all seven tiles in one turn earns 50 bonus points.</p></header>
+
+  <section class="panel setup" id="setup" hidden>
+    <div><p class="label">Players</p><div class="row" id="npl"><button class="chip" data-n="2">2</button><button class="chip" data-n="3">3</button><button class="chip" data-n="4">4</button></div></div>
+    <div class="names" id="names"></div>
+    <label class="check"><input type="checkbox" id="optDict" checked><span>Check words against a dictionary (about 270,000 English words). You can still play a word it doesn't know.</span></label>
+    <label class="check"><input type="checkbox" id="optHide" checked><span>Hide each player's tiles until they tap to see them (for passing one phone or tablet around).</span></label>
+    <div class="row"><button class="btn" id="startB">Start game</button><button class="btn ghost" id="resumeB" hidden>Resume saved game</button></div>
+  </section>
+
+  <section class="game" id="game" hidden>
+    <div class="left">
+      <div class="board" id="board" aria-label="Board"></div>
+      <div class="rackwrap">
+        <div class="rack" id="rack" aria-label="Your tiles"></div>
+        <button class="cover" id="cover" hidden></button>
+      </div>
+      <div class="actions">
+        <button class="btn" id="playB">Play word</button>
+        <button class="btn ghost" id="recallB">Recall</button>
+        <button class="btn ghost" id="shufB">Shuffle</button>
+        <button class="btn ghost" id="exB">Swap tiles</button>
+        <button class="btn ghost" id="passB">Pass</button>
+      </div>
+    </div>
+    <div class="side">
+      <div class="players" id="players"></div>
+      <div class="panel"><p class="label">This move</p><div class="preview" id="preview"></div></div>
+      <div class="panel"><p class="label">Moves · <span id="bagN"></span> tiles in the bag</p><ol class="log" id="log" reversed></ol></div>
+      <div class="row"><button class="btn ghost" id="undoB">Undo last turn</button><button class="btn ghost" id="quitB">New game</button></div>
+      <p class="help">Tap a tile, then tap a square to place it, or drag it there. Tap a placed tile to take it back. Drag tiles within your rack to rearrange them.</p>
+    </div>
+  </section>
+</div>
+
+<dialog id="dlg"><h3 id="dlgT"></h3><div id="dlgB"></div><div class="row" id="dlgA" style="justify-content:flex-end;margin-top:12px"></div></dialog>
+
+<script src="assets/games.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const VAL = { A:1,B:3,C:3,D:2,E:1,F:4,G:2,H:4,I:1,J:8,K:5,L:1,M:3,N:1,O:1,P:3,Q:10,R:1,S:1,T:1,U:1,V:4,W:4,X:8,Y:4,Z:10 };
+const DIST = 'A9B2C2D4E12F2G3H2I9J1K1L4M2N6O8P2Q1R6S4T6U4V2W2X1Y2Z1';
+const PREM = {};
+(() => {
+  const put = (t, list) => list.forEach(([r, c]) => [[r, c], [c, r], [14 - r, c], [r, 14 - c], [14 - r, 14 - c], [14 - c, r], [c, 14 - r], [14 - c, 14 - r]].forEach(([a, b]) => PREM[a + ',' + b] = t));
+  put('TW', [[0, 0], [0, 7]]);
+  put('DW', [[1, 1], [2, 2], [3, 3], [4, 4]]);
+  put('TL', [[1, 5], [5, 5]]);
+  put('DL', [[0, 3], [2, 6], [3, 7], [6, 6]]);
+  PREM['7,7'] = 'DW';
+})();
+let S = null, DICT = null, dictLoading = null, sel = null, exMode = false, undoStack = [];
+
+function loadDict() {
+  if (DICT || dictLoading) return dictLoading;
+  dictLoading = fetch('assets/words.txt').then(r => { if (!r.ok) throw 0; return r.text(); })
+    .then(t => { DICT = new Set(t.split('\n')); })
+    .catch(() => { dictLoading = null; GN.toast('Could not load the dictionary, so words won\'t be checked.', 3000); });
+  return dictLoading;
+}
+function makeBag() {
+  const bag = []; let id = 0;
+  DIST.replace(/([A-Z])(\d+)/g, (_, l, n) => { for (let i = 0; i < +n; i++) bag.push({ id: id++, l, v: VAL[l] }); });
+  bag.push({ id: id++, l: '', v: 0, blank: true }, { id: id++, l: '', v: 0, blank: true });
+  return GN.shuffle(bag);
+}
+const P = () => S.players[S.cur];
+const pending = () => P().rack.filter(t => t.pos);
+function draw(p) { while (p.rack.length < 7 && S.bag.length) p.rack.push(S.bag.pop()); }
+function save() { GN.set('wt.game', S); }
+
+// ---------- setup ----------
+let nPlayers = 2;
+function showSetup() {
+  $('game').hidden = true; $('setup').hidden = false;
+  const saved = GN.get('wt.game', null); $('resumeB').hidden = !(saved && !saved.over);
+  const prev = GN.get('wt.names', ['Player 1', 'Player 2', 'Player 3', 'Player 4']);
+  const renderNames = () => {
+    $('names').innerHTML = '';
+    for (let i = 0; i < nPlayers; i++) { const inp = document.createElement('input'); inp.type = 'text'; inp.value = prev[i] || 'Player ' + (i + 1); inp.maxLength = 16; inp.setAttribute('aria-label', 'Player ' + (i + 1) + ' name'); $('names').appendChild(inp); }
+    document.querySelectorAll('#npl .chip').forEach(c => c.setAttribute('aria-pressed', +c.dataset.n === nPlayers));
+  };
+  document.querySelectorAll('#npl .chip').forEach(c => c.onclick = () => { [...$('names').children].forEach((inp, i) => prev[i] = inp.value); nPlayers = +c.dataset.n; renderNames(); });
+  renderNames();
+}
+$('startB').onclick = () => {
+  const names = [...$('names').children].map((i, k) => i.value.trim() || 'Player ' + (k + 1));
+  GN.set('wt.names', names);
+  S = { players: names.map(n => ({ name: n, score: 0, rack: [] })), cur: 0, board: Array.from({ length: 15 }, () => Array(15).fill(null)),
+        bag: makeBag(), log: [], scoreless: 0, dict: $('optDict').checked, hide: $('optHide').checked, over: false, last: [] };
+  S.players.forEach(draw);
+  undoStack = []; startGame();
+};
+$('resumeB').onclick = () => { S = GN.get('wt.game', null); S.players.forEach(p => p.rack.forEach(t => { t.pos = null; if (t.blank) t.as = null; })); undoStack = []; startGame(); };
+function startGame() {
+  $('setup').hidden = true; $('game').hidden = false; sel = null; exMode = false;
+  if (S.dict) loadDict();
+  buildBoard(); save(); turnStart();
+}
+function turnStart() { $('cover').hidden = !S.hide || S.over; render(); }
+
+// ---------- board ----------
+function buildBoard() {
+  const b = $('board'); b.innerHTML = '';
+  for (let r = 0; r < 15; r++) for (let c = 0; c < 15; c++) {
+    const d = document.createElement('div'); d.className = 'cell'; d.dataset.r = r; d.dataset.c = c;
+    d.addEventListener('click', () => cellTap(r, c)); b.appendChild(d);
+  }
+  sizeBoard();
+}
+function sizeBoard() { const b = $('board'); b.style.setProperty('--cs', (b.clientWidth / 15) + 'px'); }
+new ResizeObserver(sizeBoard).observe(document.body);
+function tileHTML(t, cls = '') {
+  const letter = t.blank ? (t.as || '') : t.l;
+  return `<div class="tile ${cls}${t.blank ? ' blank-l' : ''}" data-tid="${t.id}">${letter}${t.v ? `<sub>${t.v}</sub>` : ''}</div>`;
+}
+function render() {
+  const pendMap = {}; pending().forEach(t => pendMap[t.pos[0] + ',' + t.pos[1]] = t);
+  const lastSet = new Set((S.last || []).map(p => p + ''));
+  document.querySelectorAll('.cell').forEach(d => {
+    const r = +d.dataset.r, c = +d.dataset.c, k = r + ',' + c, pr = PREM[k] || '', t = S.board[r][c], pt = pendMap[k];
+    d.className = 'cell ' + pr + (k === '7,7' ? ' star' : '');
+    if (t) d.innerHTML = `<div class="tile${t.blank ? ' blank-l' : ''}${lastSet.has(r + ',' + c) ? ' last' : ''}">${t.l}${t.v ? `<sub>${t.v}</sub>` : ''}</div>`;
+    else if (pt) d.innerHTML = tileHTML(pt, 'pending');
+    else d.innerHTML = k === '7,7' ? '★' : pr ? { TW: '3W', DW: '2W', TL: '3L', DL: '2L' }[pr] : '';
+    if (!t && !pt && sel != null) d.classList.add('target');
+  });
+  const p = P();
+  $('rack').innerHTML = p.rack.filter(t => !t.pos).map(t => tileHTML(t, (t.id === sel ? 'sel' : '') + (t.ex ? ' ex' : ''))).join('');
+  $('cover').innerHTML = `<span><b>${esc(p.name)}'s turn</b>Tap to show your tiles</span>`;
+  $('players').innerHTML = S.players.map((q, i) => `<div class="pl${i === S.cur && !S.over ? ' cur' : ''}"><span>${esc(q.name)}</span><b>${q.score}</b></div>`).join('');
+  $('bagN').textContent = S.bag.length;
+  $('log').innerHTML = S.log.slice().reverse().map(m => `<li><b>${esc(m.name)}</b> ${m.text}</li>`).join('');
+  $('undoB').disabled = !undoStack.length;
+  $('exB').textContent = exMode ? `Swap ${p.rack.filter(t => t.ex).length} tiles` : 'Swap tiles';
+  $('exB').disabled = !exMode && S.bag.length < 7;
+  ['playB', 'recallB', 'shufB', 'passB'].forEach(id => $(id).disabled = S.over || exMode && id !== 'passB');
+  $('passB').textContent = exMode ? 'Cancel swap' : 'Pass';
+  preview();
+}
+const esc = s => s.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+
+// ---------- move evaluation ----------
+function evaluate() {
+  const pend = pending(); if (!pend.length) return { ok: false, error: '' };
+  const cellAt = (r, c) => {
+    if (r < 0 || c < 0 || r > 14 || c > 14) return null;
+    if (S.board[r][c]) return { l: S.board[r][c].l, v: S.board[r][c].v, fresh: false };
+    const t = pend.find(t => t.pos[0] === r && t.pos[1] === c);
+    return t ? { l: t.blank ? t.as : t.l, v: t.v, fresh: true, r, c } : null;
+  };
+  const rows = new Set(pend.map(t => t.pos[0])), cols = new Set(pend.map(t => t.pos[1]));
+  if (rows.size > 1 && cols.size > 1) return { ok: false, error: 'Tiles must be in one row or one column.' };
+  const horiz = rows.size === 1 && (pend.length > 1 || cellAt(pend[0].pos[0], pend[0].pos[1] - 1) || cellAt(pend[0].pos[0], pend[0].pos[1] + 1));
+  const [dr, dc] = horiz ? [0, 1] : [1, 0];
+  const r0 = pend[0].pos[0], c0 = pend[0].pos[1];
+  // gaps
+  const idx = pend.map(t => horiz ? t.pos[1] : t.pos[0]), lo = Math.min(...idx), hi = Math.max(...idx);
+  for (let i = lo; i <= hi; i++) if (!cellAt(horiz ? r0 : i, horiz ? i : c0)) return { ok: false, error: 'There is a gap between your tiles.' };
+  const empty = S.board.every(row => row.every(x => !x));
+  if (empty) {
+    if (!pend.some(t => t.pos[0] === 7 && t.pos[1] === 7)) return { ok: false, error: 'The first word must cover the ★ in the middle.' };
+    if (pend.length < 2) return { ok: false, error: 'The first word needs at least two letters.' };
+  }
+  const wordFrom = (r, c, dr, dc) => {
+    while (cellAt(r - dr, c - dc)) { r -= dr; c -= dc; }
+    const cells = []; while (cellAt(r, c)) { cells.push({ ...cellAt(r, c), r, c }); r += dr; c += dc; }
+    return cells;
+  };
+  const words = [];
+  const main = wordFrom(r0, c0, dr, dc); if (main.length > 1) words.push(main);
+  pend.forEach(t => { const w = wordFrom(t.pos[0], t.pos[1], dc, dr); if (w.length > 1) words.push(w); });
+  if (!words.length) return { ok: false, error: 'Make a word of at least two letters.' };
+  if (!empty && !words.some(w => w.some(x => !x.fresh))) return { ok: false, error: 'Your word must connect to tiles already on the board.' };
+  let total = 0;
+  const scored = words.map(w => {
+    let sum = 0, mult = 1;
+    w.forEach(x => { let v = x.v; if (x.fresh) { const p = PREM[x.r + ',' + x.c]; if (p === 'DL') v *= 2; if (p === 'TL') v *= 3; if (p === 'DW') mult *= 2; if (p === 'TW') mult *= 3; } sum += v; });
+    total += sum * mult; return { text: w.map(x => x.l).join(''), score: sum * mult };
+  });
+  const bingo = pend.length === 7; if (bingo) total += 50;
+  return { ok: true, words: scored, total, bingo };
+}
+function preview() {
+  const el = $('preview');
+  if (S.over) { el.innerHTML = 'Game over.'; return; }
+  if (exMode) { el.innerHTML = 'Tap the tiles you want to swap, then press <b>Swap</b>. Swapping uses your turn.'; return; }
+  const ev = evaluate();
+  if (!ev.ok) { el.innerHTML = ev.error ? `<span class="err">${ev.error}</span>` : `<span style="color:var(--muted)">Place tiles on the board to see your score.</span>`; return; }
+  const bad = S.dict && DICT ? ev.words.filter(w => !DICT.has(w.text)) : [];
+  el.innerHTML = ev.words.map(w => `<span class="${bad.includes(w) ? 'err' : 'ok'}">${w.text}</span> ${w.score}`).join(' · ') + (ev.bingo ? ' · <span class="ok">all 7 tiles +50</span>' : '') + ` → <b>${ev.total} points</b>` + (bad.length ? `<br><span class="err">Not in the word list: ${bad.map(w => w.text).join(', ')}</span>` : '');
+}
+
+// ---------- turns ----------
+function pushUndo() { const snap = JSON.parse(JSON.stringify(S)); snap.players.forEach(p => p.rack.forEach(t => { t.pos = null; t.ex = false; if (t.blank) t.as = null; })); undoStack.push(snap); if (undoStack.length > 15) undoStack.shift(); }
+async function play() {
+  const ev = evaluate();
+  if (!ev.ok) { GN.toast(ev.error || 'Place some tiles first'); return; }
+  if (S.dict) {
+    await loadDict();
+    const bad = DICT ? ev.words.filter(w => !DICT.has(w.text)) : [];
+    if (bad.length) {
+      const go = await ask('Not in the word list', `<p><b>${bad.map(w => w.text).join(', ')}</b> isn't in the dictionary. If everyone agrees it's a real word, you can play it anyway.</p>`, [['Take back', false, 'ghost'], ['Play anyway', true]]);
+      if (!go) return;
+    }
+  }
+  pushUndo();
+  const p = P();
+  pending().forEach(t => { S.board[t.pos[0]][t.pos[1]] = { l: t.blank ? t.as : t.l, v: t.v, blank: !!t.blank }; });
+  S.last = pending().map(t => t.pos);
+  p.rack = p.rack.filter(t => !t.pos);
+  p.score += ev.total; S.scoreless = 0;
+  S.log.push({ name: p.name, text: `played ${ev.words.map(w => w.text).join(', ')} for ${ev.total}${ev.bingo ? ' (bingo!)' : ''}` });
+  if (ev.bingo) GN.toast('All seven tiles! +50');
+  draw(p);
+  if (!p.rack.length && !S.bag.length) return endGame(p);
+  nextTurn();
+}
+function nextTurn() { S.cur = (S.cur + 1) % S.players.length; sel = null; exMode = false; save(); turnStart(); }
+function recall() { P().rack.forEach(t => { t.pos = null; if (t.blank) t.as = null; }); sel = null; render(); }
+async function pass() {
+  if (exMode) { exMode = false; P().rack.forEach(t => t.ex = false); render(); return; }
+  if (!(await ask('Pass your turn?', '<p>You won\'t score this turn. If every player passes or swaps twice in a row, the game ends.</p>', [['Cancel', false, 'ghost'], ['Pass', true]]))) return;
+  pushUndo(); recall(); S.log.push({ name: P().name, text: 'passed' }); scoreless();
+}
+function scoreless() { S.scoreless++; if (S.scoreless >= S.players.length * 2) return endGame(null); nextTurn(); }
+function exchange() {
+  const p = P();
+  if (!exMode) { recall(); exMode = true; render(); return; }
+  const out = p.rack.filter(t => t.ex);
+  if (!out.length) { GN.toast('Tap the tiles you want to swap'); return; }
+  pushUndo();
+  p.rack = p.rack.filter(t => !t.ex); draw(p);
+  out.forEach(t => { t.ex = false; S.bag.push(t); }); GN.shuffle(S.bag);
+  S.log.push({ name: p.name, text: `swapped ${out.length} tile${out.length > 1 ? 's' : ''}` });
+  exMode = false; scoreless();
+}
+function endGame(outP) {
+  let bonus = 0;
+  S.players.forEach(p => { const v = p.rack.reduce((s, t) => s + t.v, 0); if (p !== outP) { p.score -= v; bonus += v; } });
+  if (outP) outP.score += bonus;
+  S.over = true; S.log.push({ name: outP ? outP.name : 'Game', text: outP ? `went out and gets ${bonus} from the other racks` : 'ended after a round of passes' });
+  save(); $('cover').hidden = true; render();
+  const ranked = S.players.slice().sort((a, b) => b.score - a.score);
+  ask(`${esc(ranked[0].name)} wins!`, `<ol class="final">${ranked.map(p => `<li><b>${esc(p.name)}</b>: ${p.score}</li>`).join('')}</ol><p class="help">Leftover tiles were subtracted from each player's score${outP ? ' and added to the player who went out' : ''}.</p>`, [['Look at board', false, 'ghost'], ['New game', true]])
+    .then(v => { if (v) { GN.del('wt.game'); showSetup(); } });
+}
+
+// ---------- placing tiles ----------
+function findTile(id) { return P().rack.find(t => t.id === +id); }
+async function place(t, r, c) {
+  if (S.board[r][c] || pending().some(x => x.pos[0] === r && x.pos[1] === c)) return false;
+  if (t.blank && !t.as) { const l = await pickLetter(); if (!l) return false; t.as = l; }
+  t.pos = [r, c]; sel = null; render(); return true;
+}
+function cellTap(r, c) {
+  if (S.over || exMode || !$('cover').hidden) return;
+  if (sel != null) { const t = findTile(sel); if (t) place(t, r, c); }
+}
+function tileTap(t) {
+  if (S.over) return;
+  if (exMode) { if (!t.pos) { t.ex = !t.ex; render(); } return; }
+  if (t.pos) { t.pos = null; if (t.blank) t.as = null; render(); return; }
+  sel = sel === t.id ? null : t.id; render();
+}
+let drag = null;
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest('[data-tid]'); if (!el || S.over || !$('cover').hidden) return;
+  const t = findTile(el.dataset.tid); if (!t) return;
+  e.preventDefault();
+  drag = { t, el, sx: e.clientX, sy: e.clientY, started: false };
+});
+document.addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (!drag.started) { if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6 || exMode) return; drag.started = true; drag.ghost = drag.el.cloneNode(true); drag.ghost.className = 'tile dragghost'; document.body.appendChild(drag.ghost); drag.el.style.opacity = .3; }
+  drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px';
+});
+document.addEventListener('pointerup', async e => {
+  if (!drag) return; const d = drag; drag = null;
+  if (!d.started) { tileTap(d.t); return; }
+  d.ghost.remove(); d.el.style.opacity = '';
+  const under = document.elementFromPoint(e.clientX, e.clientY);
+  const cell = under && under.closest('.cell'), inRack = under && under.closest('.rackwrap');
+  if (cell) {
+    const r = +cell.dataset.r, c = +cell.dataset.c, prev = d.t.pos;
+    if (prev && prev[0] === r && prev[1] === c) return render();
+    if (prev) d.t.pos = null;
+    if (!(await place(d.t, r, c)) && prev) d.t.pos = prev;
+    render();
+  } else if (inRack) {
+    const p = P(), overEl = under.closest('[data-tid]'), from = p.rack.indexOf(d.t);
+    d.t.pos = null; if (d.t.blank) d.t.as = null;
+    if (overEl && +overEl.dataset.tid !== d.t.id) { p.rack.splice(from, 1); p.rack.splice(p.rack.indexOf(findTile(overEl.dataset.tid)), 0, d.t); }
+    render();
+  } else render();
+});
+document.addEventListener('pointercancel', () => { if (drag && drag.ghost) drag.ghost.remove(); if (drag) drag.el.style.opacity = ''; drag = null; });
+
+// ---------- dialogs ----------
+function ask(title, body, buttons) {
+  return new Promise(res => {
+    const dlg = $('dlg'); $('dlgT').innerHTML = title; $('dlgB').innerHTML = body; $('dlgA').innerHTML = '';
+    buttons.forEach(([label, val, cls]) => { const b = document.createElement('button'); b.className = 'btn ' + (cls || ''); b.textContent = label; b.onclick = () => { dlg.close(); res(val); }; $('dlgA').appendChild(b); });
+    dlg.onclose = () => res(false); dlg.showModal();
+  });
+}
+function pickLetter() {
+  return new Promise(res => {
+    const dlg = $('dlg'); $('dlgT').textContent = 'Blank tile'; $('dlgB').innerHTML = '<p>Which letter should this blank be? It scores 0 points.</p><div class="letters"></div>'; $('dlgA').innerHTML = '';
+    let done = false;
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(l => { const b = document.createElement('button'); b.className = 'tile'; b.textContent = l; b.onclick = () => { done = true; dlg.close(); res(l); }; $('dlgB').querySelector('.letters').appendChild(b); });
+    const cancel = document.createElement('button'); cancel.className = 'btn ghost'; cancel.textContent = 'Cancel'; cancel.onclick = () => dlg.close(); $('dlgA').appendChild(cancel);
+    dlg.onclose = () => { if (!done) res(null); }; dlg.showModal();
+  });
+}
+
+$('cover').onclick = () => { $('cover').hidden = true; render(); };
+$('playB').onclick = play; $('recallB').onclick = recall; $('passB').onclick = pass; $('exB').onclick = exchange;
+$('shufB').onclick = () => { const p = P(), placed = p.rack.filter(t => t.pos); p.rack = [...GN.shuffle(p.rack.filter(t => !t.pos)), ...placed]; render(); };
+$('undoB').onclick = async () => {
+  if (!undoStack.length) return;
+  if (!(await ask('Undo the last turn?', '<p>The board, scores and tiles go back to how they were before the last move.</p>', [['Cancel', false, 'ghost'], ['Undo', true]]))) return;
+  S = undoStack.pop(); sel = null; exMode = false; save(); turnStart();
+};
+$('quitB').onclick = async () => { if (await ask('Start a new game?', '<p>This game will be lost.</p>', [['Keep playing', false, 'ghost'], ['New game', true]])) { GN.del('wt.game'); showSetup(); } };
+document.addEventListener('keydown', e => {
+  if ($('game').hidden || $('dlg').open || !$('cover').hidden) return;
+  if (e.key === 'Enter') play(); else if (e.key === 'Escape') recall();
+});
+showSetup();
+</script>
+</body>
+</html>
