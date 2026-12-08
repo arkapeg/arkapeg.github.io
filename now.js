@@ -22,4 +22,14 @@ window.NOW = [
     photos: ["img/hand.jpg", "img/bird.jpg", "img/dandelion.jpg"],
     links: [{label: "See my Movember posts on Facebook", url: "https://www.facebook.com/apghosh"}]
   }
+  ,{
+    id: "basket-class",
+    date: "2026-11-07",
+    tag: "Making",
+    place: "Ames, Iowa",
+    title: "My first basketmaking class",
+    text: "Took a basketmaking class and wove my very first basket, from a bare hoop to a finished basket with a handle. It's a little wild and wobbly, and I'm proud of it.",
+    photos: ["img/now/basket-class.jpg", "img/now/basket-done.jpg", "img/now/basket-me.jpg"],
+    links: [{label: "Watch the start-to-finish video", url: "img/art/basketmaking.mp4"}]
+  }
 ];
