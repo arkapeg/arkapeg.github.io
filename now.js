@@ -1,6 +1,7 @@
 /* "Now" blog posts. Newest first. To add a post, copy one block and edit it.
    date: YYYY-MM-DD · tag: "Travel" or "Making" (or anything) · place: optional
-   text: paragraphs separated by a blank line (\n\n) · photos: optional image paths */
+   text: paragraphs separated by a blank line (\n\n) · photos: optional image paths
+   links: optional [{label, url}] shown under the post */
 window.NOW = [
   {
     id: "starting-out",
@@ -10,5 +11,15 @@ window.NOW = [
     title: "What I'm into now",
     text: "Slowing down and making things by hand in my second adulthood. Here's what's on the table these days:\n\n• Starting the Second Adulthood Art Mail Club, a small envelope of art, stickers and a handwritten note every month.\n• Watercolor sketches of places I visit.\n• Pottery on the wheel.\n• Basketmaking and whittling. My first basket came out wobbly, and I love it anyway.\n\nI'll keep this page as a running log, including notes and sketches from my travels.",
     photos: ["img/art/basketmaking.jpg", "img/hand.jpg"]
+  }
+  ,{
+    id: "movember-2026",
+    date: "2026-11-30",
+    tag: "Giving back",
+    place: "Ames, Iowa",
+    title: "My Movember campaign: goal reached!",
+    text: "This November I grew a mustache for Movember to raise awareness about men's health, especially mental health. I posted a photo or video every day and offered my art as a thank-you to donors.\n\nI set a goal of $1,000 and passed it, raising more than $1,280 thanks to friends, family and old college classmates. Thank you to everyone who donated, shared and cheered me on. Prints and originals are on their way to donors.\n\nMen's mental health matters. Check in on your friends.",
+    photos: ["img/hand.jpg", "img/bird.jpg", "img/dandelion.jpg"],
+    links: [{label: "See my Movember posts on Facebook", url: "https://www.facebook.com/apghosh"}]
   }
 ];
