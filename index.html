@@ -347,7 +347,7 @@ a.proj:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
         <h1>Second Adulthood Mail Club</h1>
         <p class="lede">A small envelope of calm, once a month: a print of my art, stickers, a few fun extras and a handwritten note. Real mail, not bills.</p>
         <div class="hero-cta">
-          <a class="btn subscribe-btn" href="#subscribe">Subscribe · $9/month</a>
+          <a class="btn subscribe-btn" href="mailto:arka.p.ghosh@gmail.com?subject=Mail%20Club" data-soon="Coming soon · Email me">Coming soon · Email me</a>
         </div>
       </div>
       <div class="hero-art">
@@ -396,8 +396,8 @@ a.proj:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
             <li>Every member gets the same set each month</li>
             <li>Envelopes go out mid-month; sign up after the cutoff and you join next month's mailing</li>
           </ul>
-          <div><a class="btn subscribe-btn" id="subscribe-btn" href="#subscribe">Subscribe</a></div>
-          <p class="note" id="join-note" hidden>Online sign-up opens very soon. Until then, <a href="https://www.facebook.com/apghosh" target="_blank" rel="noopener">message me on Facebook</a> to reserve your spot for the first mailing.</p>
+          <div><a class="btn subscribe-btn" id="subscribe-btn" href="mailto:arka.p.ghosh@gmail.com?subject=Mail%20Club">Coming soon · Email me</a></div>
+          <p class="note" id="join-note">The Mail Club is <b>coming soon</b>. Interested? Email me at <a href="mailto:arka.p.ghosh@gmail.com?subject=Mail%20Club">arka.p.ghosh@gmail.com</a> and I'll save you a spot for the first mailing.</p>
         </div>
       </div>
     </div>
@@ -443,7 +443,7 @@ a.proj:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 
 <footer>
   <div class="wrap">
-    <span>© 2026 Arka Ghosh · Ames, Iowa</span>
+    <span>© 2026 Arka Ghosh · Ames, Iowa · <a href="mailto:arka.p.ghosh@gmail.com">arka.p.ghosh@gmail.com</a></span>
     <span><a href="#art">Art</a> · <a href="#club">Mail Club</a> · <a href="#projects">Projects</a></span>
   </div>
 </footer>
@@ -487,9 +487,8 @@ const INSTAGRAM = "https://www.instagram.com/arkapeg/";
   if (INSTAGRAM) { const ig = document.getElementById("insta"); ig.href = INSTAGRAM; ig.hidden = false; }
   const note = document.getElementById("join-note");
   if (PAYMENT_LINK) {
-    document.querySelectorAll(".subscribe-btn").forEach(a => { a.href = PAYMENT_LINK; a.target = "_blank"; a.rel = "noopener"; });
-  } else {
-    document.getElementById("subscribe-btn").addEventListener("click", e => { e.preventDefault(); note.hidden = false; note.scrollIntoView({block:"nearest"}); });
+    document.querySelectorAll(".subscribe-btn").forEach(a => { a.href = PAYMENT_LINK; a.target = "_blank"; a.rel = "noopener"; a.textContent = a.id ? "Subscribe" : "Subscribe · $9/month"; });
+    note.hidden = true;
   }
 })();
 </script>
