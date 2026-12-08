@@ -13,6 +13,16 @@ window.NOW = [
     links: [{label: "MTPS 2026 conference website", url: "https://sites.google.com/view/mtps-2026/"}]
   },
   {
+    id: "casa-holiday-sale",
+    date: "2026-12-05",
+    tag: "Making",
+    place: "CASA, Ames",
+    title: "Back in the pottery studio, and the CASA Holiday Art Sale",
+    text: "So happy to be back at the wheel in the pottery studio at CASA (Creative Artists Studio of Ames).\n\nToday I joined the CASA Holiday Open House and Art Sale, with original work by CASA artists in the studios at 130 S. Sheldon Ave. Thanks to everyone who stopped by!",
+    photos: ["img/art/n105.jpg", "img/art/n106.jpg", "img/art/n114.jpg"],
+    links: [{label: "CASA Holiday Art Sale on Instagram", url: "https://www.instagram.com/creative_artists_studio_ames/p/DgeI_eUvgoV/"}]
+  },
+  {
     id: "starting-out",
     date: "2026-12-07",
     tag: "Making",
