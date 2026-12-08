@@ -4,8 +4,17 @@
    links: optional [{label, url}] shown under the post */
 window.NOW = [
   {
-    id: "starting-out",
+    id: "india-trip-ahead",
     date: "2026-12-08",
+    tag: "Travel",
+    place: "Ames, Iowa → India",
+    title: "Off to India soon",
+    text: "I'm heading to India soon for an invited talk at Modern Trends in Probability and Statistics (MTPS 2026), a conference at the Indian Statistical Institute in Kolkata, December 18–22. ISI is where I studied, so this one feels like going home.\n\nAfter the conference I'm planning to visit Northeast India for the first time. I've never been there, and I can't wait. I'll post my travel stories and sketches here as I go.",
+    links: [{label: "MTPS 2026 conference website", url: "https://sites.google.com/view/mtps-2026/"}]
+  },
+  {
+    id: "starting-out",
+    date: "2026-12-07",
     tag: "Making",
     place: "Ames, Iowa",
     title: "What I'm into now",
