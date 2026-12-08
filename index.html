@@ -435,7 +435,7 @@ a.proj:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
     <div class="wrap">
       <div class="eyebrow">Other things I make</div>
       <h1>Projects</h1>
-      <p class="lede" style="max-width:62ch">My day job, plus the web tools, teaching applets and games I build on the side, many of them vibe-coded with Claude. Free to use.</p>
+      <p class="lede" style="max-width:62ch">Small web tools, teaching applets and games I build on the side, many of them vibe-coded with Claude, plus a link to my day job. Free to use.</p>
       <div class="proj-grid" id="proj-grid"></div>
     </div>
   </section>
@@ -454,11 +454,11 @@ const PAYMENT_LINK = "";
 // Your Instagram profile link, e.g. "https://www.instagram.com/yourhandle/"
 /* Projects: add new ones to this list. url "" shows a Coming soon card. */
 const PROJECTS = [
-  {ico:"🎓", tag:"Day job", t:"Professor of Statistics, Iowa State", d:"I teach statistics at Iowa State University and do research in probability and statistics.", url:"https://faculty.sites.iastate.edu/apghosh/"},
   {ico:"🗳️", tag:"Web app", t:"qolls", d:"Quick polls to find a time that works. No login for you or the people you ask.", url:"qolls/"},
   {ico:"📊", tag:"Teaching", t:"Stats Teaching Lab", d:"Interactive applets for an intro statistics class. Open one on the projector or try it on your phone.", list:["Law of Large Numbers","Central Limit Theorem","Quincunx (Galton board)","Confidence intervals","Hypothesis tests","Least squares regression"], url:"clt-lab/"},
   {ico:"🎲", tag:"Games", t:"Game Night", d:"Simple games to play with friends and family, on one phone or the big screen.", list:["Word Tiles (Scrabble-style)","Snake","Mahjong Solitaire","Solitaire","Jewel Popper","Block Drop"], url:"games/"},
-  {ico:"✨", tag:"Coming soon", t:"More vibe-coding projects", d:"New experiments will show up here as I build them.", url:""}
+  {ico:"✨", tag:"Coming soon", t:"More vibe-coding projects", d:"New experiments will show up here as I build them.", url:""},
+  {ico:"🎓", tag:"Day job", t:"Professor of Statistics, Iowa State", d:"I teach statistics at Iowa State University and do research in probability and statistics.", url:"https://faculty.sites.iastate.edu/apghosh/"}
 ];
 (function(){
   const g=document.getElementById("proj-grid"); if(!g) return;
