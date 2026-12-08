@@ -27,9 +27,10 @@ window.NOW = [
     date: "2026-12-07",
     tag: "Making",
     place: "Ames, Iowa",
-    title: "What I'm into now",
-    text: "Slowing down and making things by hand in my second adulthood. Here's what's on the table these days:\n\n• Starting the Second Adulthood Art Mail Club, a small envelope of art, stickers and a handwritten note every month.\n• Watercolor sketches of places I visit.\n• Pottery on the wheel.\n• Basketmaking and whittling. My first basket came out wobbly, and I love it anyway.\n\nI'll keep this page as a running log, including notes and sketches from my travels.",
-    photos: ["img/art/basketmaking.jpg", "img/hand.jpg"]
+    title: "Starting the club",
+    text: "I'm starting the Second Adulthood Art Mail Club: once a month, a small envelope with a print of my art, stickers, a few fun extras and a handwritten note. Real mail, not bills.\n\nIt's part of slowing down and making things by hand in my second adulthood. Other things on the table these days:\n\n• Watercolor sketches of places I visit.\n• Pottery on the wheel.\n• Basketmaking and whittling. My first basket came out wobbly, and I love it anyway.\n\nThe club opens soon. If you'd like a spot in the first mailing, email me.",
+    photos: ["img/envelope.jpg", "img/hand.jpg"],
+    links: [{label: "See the Mail Club", url: "#club"}]
   }
   ,{
     id: "movember-2026",
