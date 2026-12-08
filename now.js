@@ -29,7 +29,7 @@ window.NOW = [
     place: "Ames, Iowa",
     title: "Starting the club",
     text: "I'm starting the Second Adulthood Art Mail Club: once a month, a small envelope with a print of my art, stickers, a few fun extras and a handwritten note. Real mail, not bills.\n\nIt's part of slowing down and making things by hand in my second adulthood. Other things on the table these days:\n\n• Watercolor sketches of places I visit.\n• Pottery on the wheel.\n• Basketmaking and whittling. My first basket came out wobbly, and I love it anyway.\n\nThe club opens soon. If you'd like a spot in the first mailing, email me.",
-    photos: ["img/envelope.jpg", "img/hand.jpg"],
+    photos: ["img/now/club-envelope.jpg", "img/now/club-hand.jpg"],
     links: [{label: "See the Mail Club", url: "#club"}]
   }
   ,{
