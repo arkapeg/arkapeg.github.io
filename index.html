@@ -207,7 +207,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .lb-meta small{color:var(--muted);display:block}
 .lb-btns{display:flex;gap:8px;align-items:center}
 .lb-btns button,.lb-btns a{font:inherit;font-weight:700;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;text-decoration:none;min-height:36px}
-.now-wrap{max-width:760px}
+.now-wrap{max-width:760px;position:relative}
+.now-edit{position:absolute;top:0;right:0;font:700 .85rem var(--display);color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--card)}
+.now-edit:hover{color:var(--ink);border-color:var(--ink)}
 .now-filter{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 8px}
 .now-filter button{font:700 .9rem var(--display);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;color:var(--ink)}
 .now-filter button[aria-selected="true"]{background:var(--ink);color:var(--paper,#fff);border-color:var(--ink)}
@@ -474,6 +476,7 @@ a.proj:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
       <div class="eyebrow">Lately</div>
       <h1>What I'm into now</h1>
       <p class="lede">A running log of what I'm making, learning and where I'm traveling. Newest first.</p>
+      <a class="now-edit" href="https://app.pagescms.org/github/arkapeg/arkapeg.github.io/main/file/now" target="_blank" rel="noopener" title="Edit posts (owner only)">✎ Edit</a>
       <div class="now-filter" id="now-filter" role="tablist" aria-label="Filter posts"></div>
       <div id="now-posts"></div>
     </div>
