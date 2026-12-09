@@ -239,6 +239,22 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .post .pics img{width:100%;height:100%;object-fit:cover;display:block}
 .post .post-links{margin:14px 0 0;font-family:var(--display);font-weight:700}
 .post .post-links a{color:var(--envelope-ink,var(--ink))}
+.post-social{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.ps-row{display:flex;gap:10px;flex-wrap:wrap}
+.like-btn,.cmt-toggle{font:700 .9rem var(--display);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;color:var(--ink)}
+.like-btn span:empty{display:none}
+.like-btn em{font-style:normal;font-weight:400;margin-left:2px;color:var(--muted)}
+.like-btn.on{color:#e11d48;border-color:#fecdd3;background:#fff1f2}
+.cmt{margin-top:14px}
+.cmt-item{padding:10px 0;border-bottom:1px solid var(--line)}
+.cmt-item small{color:var(--muted)}
+.cmt-item p{margin:4px 0 0}
+.cmt-form{margin-top:12px}
+.cmt-form textarea{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.cmt-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+.cmt-actions small,.cmt-note{color:var(--muted)}
+.cmt-note{display:block;margin-top:8px}
+.cmt-msg{margin:8px 0 0;font-weight:700}
 .post .share{margin-top:10px;font-size:.85rem}
 .post .share a{color:var(--muted)}
 .proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin-top:36px}
@@ -492,6 +508,42 @@ const PROJECTS = [
     return p.url?`<a class="proj" href="${esc(p.url)}"${/^https?:/.test(p.url)?' target="_blank" rel="noopener"':""}>${inner}</a>`:`<div class="proj soon-card">${inner}</div>`;
   }).join("");
 })();
+/* Likes and moderated comments for Now posts (backend: Google Apps Script + Sheet) */
+const NOW_API = "";
+(function(){
+  if(!NOW_API) return;
+  const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  let data={likes:{},comments:{},signin:""}, token=null, who="", gisLoaded=false;
+  const liked=()=>{try{return JSON.parse(localStorage.getItem("arkapeg-liked")||"[]")}catch(e){return []}};
+  const setLiked=a=>{try{localStorage.setItem("arkapeg-liked",JSON.stringify(a))}catch(e){}};
+  const post=(body)=>fetch(NOW_API,{method:"POST",credentials:"omit",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)}).then(r=>r.json());
+  const fmt=t=>new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+  function render(){
+    const L=liked();
+    document.querySelectorAll(".post-social").forEach(box=>{
+      const id=box.dataset.post, n=data.likes[id]||0, on=L.includes(id), cs=data.comments[id]||[];
+      box.innerHTML=`<div class="ps-row"><button class="like-btn${on?" on":""}" data-like="${esc(id)}" aria-pressed="${on}">${on?"♥":"♡"} <span>${n||""}</span><em>${on?"Liked":"Like"}</em></button>`+
+        `<button class="cmt-toggle" data-cmt="${esc(id)}">💬 ${cs.length?cs.length+" comment"+(cs.length>1?"s":""):"Comment"}</button></div>`+
+        `<div class="cmt" data-for="${esc(id)}" hidden>${cs.map(c=>`<div class="cmt-item"><b>${esc(c.name)}</b> <small>${fmt(c.time)}</small><p>${esc(c.text).replace(/\n/g,"<br>")}</p></div>`).join("")}`+
+        (data.signin?`<div class="cmt-form"><div class="cmt-signin"></div><div class="cmt-write" hidden><textarea maxlength="1500" rows="3" placeholder="Write a comment…"></textarea><div class="cmt-actions"><small class="cmt-who"></small><button class="btn cmt-send">Post comment</button></div></div><p class="cmt-msg" hidden></p><small class="cmt-note">Comments appear after Arka approves them.</small></div>`:"")+`</div>`;
+    });
+  }
+  function loadGIS(cb){ if(gisLoaded)return cb(); const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;s.onload=()=>{gisLoaded=true;google.accounts.id.initialize({client_id:data.signin,callback:r=>{token=r.credential;try{who=JSON.parse(atob(token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).name||""}catch(e){} document.querySelectorAll(".cmt:not([hidden])").forEach(showWrite);}});cb();};document.head.appendChild(s); }
+  function showWrite(c){ const f=c.querySelector(".cmt-form"); if(!f)return; if(token){f.querySelector(".cmt-signin").hidden=true;f.querySelector(".cmt-write").hidden=false;f.querySelector(".cmt-who").textContent=who?"Commenting as "+who:"";} else { loadGIS(()=>{const el=f.querySelector(".cmt-signin");el.innerHTML="";google.accounts.id.renderButton(el,{theme:"outline",size:"medium",text:"signin_with",shape:"pill"});}); } }
+  document.addEventListener("click",e=>{
+    const lb=e.target.closest("[data-like]");
+    if(lb){ const id=lb.dataset.like; let L=liked(); const on=L.includes(id); const d=on?-1:1;
+      L=on?L.filter(x=>x!==id):L.concat(id); setLiked(L); data.likes[id]=Math.max(0,(data.likes[id]||0)+d); const open=[...document.querySelectorAll(".cmt:not([hidden])")].map(c=>c.dataset.for); render(); open.forEach(o=>{const c=document.querySelector(`.cmt[data-for="${o}"]`);if(c){c.hidden=false;showWrite(c);}});
+      post({fn:"like",post:id,delta:d}).then(r=>{if(r&&typeof r.count==="number"){data.likes[id]=r.count;const s=document.querySelector(`[data-like="${id}"] span`);if(s)s.textContent=r.count||"";}}).catch(()=>{}); return; }
+    const ct=e.target.closest("[data-cmt]");
+    if(ct){ const c=document.querySelector(`.cmt[data-for="${ct.dataset.cmt}"]`); c.hidden=!c.hidden; if(!c.hidden)showWrite(c); return; }
+    const sb=e.target.closest(".cmt-send");
+    if(sb){ const c=sb.closest(".cmt"), ta=c.querySelector("textarea"), msg=c.querySelector(".cmt-msg"), text=ta.value.trim(); if(!text)return;
+      sb.disabled=true; post({fn:"comment",post:c.dataset.for,idToken:token,text}).then(r=>{msg.hidden=false; if(r.ok){ta.value="";msg.textContent="Thanks! Your comment will show up here once Arka approves it.";} else {msg.textContent=r.error||"Something went wrong. Please try again."; if(/sign in/i.test(r.error||"")){token=null;showWrite(c);}}}).catch(()=>{msg.hidden=false;msg.textContent="Could not reach the server. Please try again.";}).finally(()=>sb.disabled=false); }
+  });
+  window.nowSocial=render;
+  fetch(NOW_API,{credentials:"omit"}).then(r=>r.json()).then(d=>{data=Object.assign(data,d);render();}).catch(()=>{});
+})();
 /* Now blog: posts live in data/now.json (edit at app.pagescms.org) */
 (function(){
   const box=document.getElementById("now-posts"), fl=document.getElementById("now-filter"); if(!box) return;
@@ -516,8 +568,9 @@ const PROJECTS = [
     const list=P.filter(p=>cur==="All"||p.tag===cur);
     box.innerHTML=list.length?list.map(p=>{
       const links=(p.links||[]).concat(p.link_url?[{label:p.link_label||p.link_url,url:p.link_url}]:[]);
-      return `<article class="post" id="post-${esc(p.id)}"><div class="meta">${p.tag?`<span class="tag">${esc(p.tag)}</span>`:""}<span>${fmt(p.date)}</span>${p.place?`<span>· ${esc(p.place)}</span>`:""}</div><h2>${esc(p.title)}</h2>${body(p.text)}${(p.videos||[]).filter(Boolean).length?`<div class="vids">${p.videos.filter(Boolean).map(v=>`<video src="${esc(src(v))}" controls playsinline preload="metadata"></video>`).join("")}</div>`:""}${(p.photos||[]).length?`<div class="pics">${p.photos.map(s=>`<a href="${esc(src(s))}" target="_blank" rel="noopener"><img src="${esc(src(s))}" alt="" loading="lazy"></a>`).join("")}</div>`:""}${links.length?`<p class="post-links">${links.map(l=>String(l.url).startsWith("#")?`<a href="${esc(l.url)}">${esc(l.label)} →</a>`:`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join(" · ")}</p>`:""}<div class="share"><a href="#post-${esc(p.id)}">Link to this post</a></div></article>`;
+      return `<article class="post" id="post-${esc(p.id)}"><div class="meta">${p.tag?`<span class="tag">${esc(p.tag)}</span>`:""}<span>${fmt(p.date)}</span>${p.place?`<span>· ${esc(p.place)}</span>`:""}</div><h2>${esc(p.title)}</h2>${body(p.text)}${(p.videos||[]).filter(Boolean).length?`<div class="vids">${p.videos.filter(Boolean).map(v=>`<video src="${esc(src(v))}" controls playsinline preload="metadata"></video>`).join("")}</div>`:""}${(p.photos||[]).length?`<div class="pics">${p.photos.map(s=>`<a href="${esc(src(s))}" target="_blank" rel="noopener"><img src="${esc(src(s))}" alt="" loading="lazy"></a>`).join("")}</div>`:""}${links.length?`<p class="post-links">${links.map(l=>String(l.url).startsWith("#")?`<a href="${esc(l.url)}">${esc(l.label)} →</a>`:`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join(" · ")}</p>`:""}<div class="post-social" data-post="${esc(p.id)}"></div><div class="share"><a href="#post-${esc(p.id)}">Link to this post</a></div></article>`;
     }).join(""):"<p>No posts yet.</p>";
+    if(window.nowSocial)window.nowSocial();
   }
   fl.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cur=b.dataset.t;draw();});
   fetch("data/now.json?v="+Date.now()).then(r=>r.json()).catch(()=>window.NOW_FALLBACK||[]).then(list=>{
