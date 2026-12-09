@@ -6,7 +6,8 @@
     "place": "Ames, Iowa → India",
     "text": "<p>I'm heading to India soon for an invited talk at Modern Trends in Probability and Statistics (MTPS 2026), a conference at the Indian Statistical Institute in Kolkata, December 18–22. ISI is where I studied, so this one feels like going home.</p><p>After the conference I'm planning to visit Northeast India for the first time. I've never been there, and I can't wait. I'll post my travel stories and sketches here as I go.</p>",
     "link_label": "MTPS 2026 conference website",
-    "link_url": "https://sites.google.com/view/mtps-2026/"
+    "link_url": "https://sites.google.com/view/mtps-2026/",
+    "videos": []
   },
   {
     "date": "2026-12-05",
@@ -20,7 +21,8 @@
       "/img/now/art-n114.jpg"
     ],
     "link_label": "CASA Holiday Art Sale on Instagram",
-    "link_url": "https://www.instagram.com/creative_artists_studio_ames/p/DgeI_eUvgoV/"
+    "link_url": "https://www.instagram.com/creative_artists_studio_ames/p/DgeI_eUvgoV/",
+    "videos": []
   },
   {
     "date": "2026-12-07",
@@ -33,7 +35,8 @@
       "/img/now/club-hand.jpg"
     ],
     "link_label": "See the Mail Club",
-    "link_url": "#club"
+    "link_url": "#club",
+    "videos": []
   },
   {
     "date": "2026-11-30",
@@ -47,7 +50,8 @@
       "/img/now/dandelion.jpg"
     ],
     "link_label": "See my Movember posts on Facebook",
-    "link_url": "https://www.facebook.com/apghosh"
+    "link_url": "https://www.facebook.com/apghosh",
+    "videos": []
   },
   {
     "date": "2026-11-07",
@@ -60,7 +64,10 @@
       "/img/now/basket-done.jpg",
       "/img/now/basket-me.jpg"
     ],
-    "link_label": "Watch the start-to-finish video",
-    "link_url": "img/art/basketmaking.mp4"
+    "link_label": "",
+    "link_url": "",
+    "videos": [
+      "/img/now/basketmaking.mp4"
+    ]
   }
 ]

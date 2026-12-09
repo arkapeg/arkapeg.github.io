@@ -51,6 +51,13 @@ content:
         options:
           multiple: { max: 12 }
           unique: true
+      - name: videos
+        label: Videos (MP4 works best, under 50 MB each)
+        type: file
+        options:
+          multiple: { max: 6 }
+          extensions: [mp4, m4v, webm, mov]
+          maxsize: 50MB
       - name: link_label
         label: Link text (optional)
         type: string
