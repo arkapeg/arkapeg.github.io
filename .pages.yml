@@ -32,17 +32,16 @@ content:
           format: html
           media: false
           html:
-            keep: [span, mark]
-            attributes: [style]
+            keep: [span.c-coral, span.c-blue, span.c-green, span.c-purple, mark]
           snippets:
             - label: Coral text
-              source: '<span style="color: #e2603c">coral text</span>'
+              source: '<span class="c-coral">coral text</span>'
             - label: Blue text
-              source: '<span style="color: #2563eb">blue text</span>'
+              source: '<span class="c-blue">blue text</span>'
             - label: Green text
-              source: '<span style="color: #16a34a">green text</span>'
+              source: '<span class="c-green">green text</span>'
             - label: Purple text
-              source: '<span style="color: #7c3aed">purple text</span>'
+              source: '<span class="c-purple">purple text</span>'
             - label: Highlight
               source: '<mark>highlighted text</mark>'
 
