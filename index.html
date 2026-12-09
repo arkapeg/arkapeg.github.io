@@ -184,6 +184,14 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .subnav a{font-family:var(--display);font-weight:700;font-size:.9rem;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px}
 .subnav a:hover{border-color:var(--ink)}
 .subnav small{font-weight:400;color:var(--muted);margin-left:2px}
+.art-block{margin-top:56px}
+.art-block:first-of-type{margin-top:28px}
+.ab-head{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.ab-head h3{margin:0;font-family:var(--display);font-size:1.7rem}
+.ab-head small{color:var(--muted)}
+.art-block .gal-intro{margin:12px 0 18px}
+.more-btn{display:block;margin:22px auto 0;font:700 1rem var(--display);background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:10px 22px;cursor:pointer}
+.more-btn:hover{background:var(--ink);color:var(--paper,#fff)}
 .gal-sec{margin-top:56px;scroll-margin-top:80px}
 .gal-sec h3{display:flex;align-items:baseline;gap:10px;margin:0 0 16px}
 .gal-sec h3 small{font-family:var(--body,inherit);font-weight:400;font-size:.9rem;color:var(--muted)}
@@ -267,12 +275,12 @@ a.proj:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
   <header class="hero">
     <div class="wrap">
       <div class="hero-text">
-        <div class="eyebrow">Painting, drawing &amp; pottery · Ames, Iowa</div>
-        <h1>Small art, made slowly</h1>
-        <p class="lede">I make postcard-sized watercolors and pen drawings: places I visit, everyday scenes and patterns that quiet my mind. I also make pottery and dabble in other kinds of art, like whittling. Every piece is made by hand.</p>
+        <div class="eyebrow">Art · Ames, Iowa</div>
+        <h1>A little bit of everything, by hand</h1>
+        <p class="lede">I dabble in different types of art forms: watercolors and line drawings, pottery, whittling, basketmaking and more. Here is a repository of what I have been doing recently.</p>
         <div class="hero-cta">
-          <a class="btn" href="#club">Explore the Mail Club</a>
-          <a class="btn ghost" href="#works">See the art</a>
+          <a class="btn" href="#works">See the art</a>
+          <a class="btn ghost" href="#club">Explore the Mail Club</a>
         </div>
       </div>
       <div class="hero-art">
@@ -284,47 +292,20 @@ a.proj:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 
   <section id="works">
     <div class="wrap">
-      <div class="eyebrow">Selected work</div>
+      <div class="eyebrow">Recent work</div>
       <h2>Browse the art</h2>
-      <div class="cats" role="tablist" aria-label="Art categories">
-        <button class="cat" role="tab" aria-selected="true" aria-controls="cat-2d" data-cat="2d">2D Art</button>
-        <button class="cat" role="tab" aria-selected="false" aria-controls="cat-3d" data-cat="3d">3D Art</button>
-        <button class="cat" role="tab" aria-selected="false" aria-controls="cat-other" data-cat="other">Other</button>
+      <div class="art-block">
+        <div class="ab-head"><h3>2D Art</h3><small class="ab-count" data-cat="2d"></small></div>
+        <p class="gal-intro">Watercolors, ink sketches and line art: places I visit, everyday scenes and patterns. Tap any piece to see it larger.</p>
+        <div class="gal" data-cat="2d"></div>
       </div>
-      <div class="cat-panel" id="cat-2d" role="tabpanel">
-      <div class="works">
-        <article class="work">
-          <div class="work-art"><div class="stamp" style="aspect-ratio:842/1200"><img src="img/hand.jpg" alt="Line drawing of a hand filled with colorful fingerprint swirls on a black ground" loading="lazy"></div></div>
-          <div class="stack">
-            <span class="medium">Colored pen line art · Oct 14, 2026</span>
-            <h3>Hand</h3>
-            <p>Each finger is filled with its own fingerprint swirl, in grey, gold, pink and violet, flowing into a palm of overlapping color. It's my own right hand, drawn in line: me extending a hand to the rest of the world, an invitation to join me on this journey of life together.</p>
-          </div>
-        </article>
-        <article class="work">
-          <div class="work-art"><div class="stamp" style="aspect-ratio:1200/877"><img src="img/bird.jpg" alt="Black and white line drawing of a bird among leaves and spiral patterns" loading="lazy"></div></div>
-          <div class="stack">
-            <span class="medium">Ink line art · Oct 8, 2026</span>
-            <h3>Bird</h3>
-            <p>Drawn in a line art class at Octagon Center for the Arts in Ames. A bird rests among leaves and spirals, built entirely from patient, repeated lines.</p>
-          </div>
-        </article>
-        <article class="work">
-          <div class="work-art"><div class="stamp" style="aspect-ratio:743/1200"><img src="img/dandelion.jpg" alt="Watercolor of a white dandelion seed head on a mottled green background" loading="lazy"></div></div>
-          <div class="stack">
-            <span class="medium">Watercolor · May 10, 2025</span>
-            <h3>Dandelion</h3>
-            <p>A single dandelion seed head against layered greens. A small, quiet moment just before everything scatters.</p>
-          </div>
-        </article>
-      </div>
-      <div class="gal" data-cat="2d"></div>
-      </div>
-      <div class="cat-panel" id="cat-3d" role="tabpanel" hidden>
-        <p class="gal-intro">Wheel-thrown and hand-built pieces from my garage studio and CASA in Ames. Tap any piece to see it larger.</p>
+      <div class="art-block">
+        <div class="ab-head"><h3>3D Art</h3><small class="ab-count" data-cat="3d"></small></div>
+        <p class="gal-intro">Wheel-thrown and hand-built pottery from my garage studio and CASA in Ames.</p>
         <div class="gal" data-cat="3d"></div>
       </div>
-      <div class="cat-panel" id="cat-other" role="tabpanel" hidden>
+      <div class="art-block">
+        <div class="ab-head"><h3>Other</h3><small class="ab-count" data-cat="other"></small></div>
         <p class="gal-intro">Logos I've designed, basketmaking, whittling, woodburning, color studies and light painting with long-exposure photos.</p>
         <div class="gal" data-cat="other"></div>
       </div>
@@ -337,7 +318,7 @@ a.proj:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
       <div class="stack">
         <div class="eyebrow">About</div>
         <h2>Hi, I'm Arka</h2>
-        <p>I teach statistics at Iowa State and make small watercolors and line drawings in my spare time. Art is how I slow down, notice the world and take care of my mind.</p>
+        <p>I teach statistics at Iowa State and make art in my spare time: watercolors, line drawings, pottery and whatever else catches my interest. Art is how I slow down, notice the world and take care of my mind.</p>
       </div>
     </div>
   </section>
@@ -346,7 +327,7 @@ a.proj:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
     <div class="wrap contact">
       <div class="eyebrow">Contact</div>
       <h2>Say hello</h2>
-      <p>Questions about a piece, commissions or the mail club? Message me on Facebook or Instagram.</p>
+      <p>Questions about a piece, commissions or the mail club? Email me at <a href="mailto:arka.p.ghosh@gmail.com">arka.p.ghosh@gmail.com</a>, or message me on Facebook or Instagram.</p>
       <div class="socials">
         <a class="social" href="https://www.facebook.com/apghosh" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.3H7.4V14h2.8v8h3.3z"/></svg>Facebook</a>
         <a class="social" id="insta" href="#" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.3a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm6-7.9a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0zM21.9 8c0-1.6-.4-3-1.6-4.2S17.6 2.1 16 2.1C14.3 2 9.7 2 8 2.1 6.4 2.1 5 2.5 3.8 3.7S2.1 6.4 2.1 8C2 9.7 2 14.3 2.1 16c0 1.6.4 3 1.6 4.2s2.7 1.6 4.3 1.7c1.7.1 6.3.1 8 0 1.6-.1 3-.4 4.2-1.7 1.2-1.2 1.6-2.6 1.7-4.2.1-1.7.1-6.3 0-8zm-2.1 9.9a3.3 3.3 0 0 1-1.9 1.9c-1.3.5-4.3.4-5.7.4s-4.4.1-5.7-.4a3.3 3.3 0 0 1-1.9-1.9c-.5-1.3-.4-4.3-.4-5.7s-.1-4.4.4-5.7a3.3 3.3 0 0 1 1.9-1.9c1.3-.5 4.3-.4 5.7-.4s4.4-.1 5.7.4a3.3 3.3 0 0 1 1.9 1.9c.5 1.3.4 4.3.4 5.7s.1 4.4-.4 5.7z"/></svg>Instagram</a>
@@ -576,18 +557,32 @@ const INSTAGRAM = "https://www.instagram.com/arkapeg/";
 <script src="art.js"></script>
 <script>
 {
-const ORDER={"2d":["Ames & the Midwest","Ames by Chance","Italy","India","Seoul","Studies & everyday","Abstracts & patterns"],"3d":["Cups & mugs","Bowls & plates","Planters","Leaf & nature","Lidded jars & vessels","Sculptural & experiments"],"other":["Logos & design","Basketmaking","Whittling","Woodburning","Painted objects","Color studies","Light & smoke"]};
+const ORDER={"2d":["Favorites","Ames & the Midwest","Ames by Chance","Italy","India","Seoul","Studies & everyday","Abstracts & patterns"],"3d":["Cups & mugs","Bowls & plates","Planters","Leaf & nature","Lidded jars & vessels","Sculptural & experiments"],"other":["Logos & design","Basketmaking","Whittling","Woodburning","Painted objects","Color studies","Light & smoke"]};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const A=window.ART||[];let cur=[],idx=0;
-document.querySelectorAll(".gal").forEach(g=>{
+const PREVIEW=10;
+function drawGal(g,full){
   const cat=g.dataset.cat;
   const subs=ORDER[cat].filter(sub=>A.some(a=>a.c===cat&&a.g===sub));
+  const all=A.map((a,i)=>[a,i]).filter(([a])=>a.c===cat);
   const sid=sub=>"sec-"+cat+"-"+sub.toLowerCase().replace(/[^a-z0-9]+/g,"-");
-  g.innerHTML=`<div class="subnav">${subs.map(sub=>`<a href="#${sid(sub)}" data-jump="${sid(sub)}">${esc(sub)} <small>${A.filter(a=>a.c===cat&&a.g===sub).length}</small></a>`).join("")}</div>`+subs.map(sub=>{
-    const list=A.map((a,i)=>[a,i]).filter(([a])=>a.c===cat&&a.g===sub);
-    return `<div class="gal-sec" id="${sid(sub)}"><h3>${esc(sub)} <small>${list.length}</small></h3><div class="gal-grid">${list.map(([a,i])=>`<button class="gal-item${a.g==="Logos & design"?" logo":""}" data-i="${i}"><img src="${esc(a.s)}" alt="${esc(a.t)}" loading="lazy" width="${a.w}" height="${a.h}">${a.v?'<i class="play" aria-hidden="true">▶</i>':""}<span>${esc(a.t)}</span></button>`).join("")}</div></div>`;
-  }).join("");
-});
+  const item=([a,i])=>`<button class="gal-item${a.g==="Logos & design"?" logo":""}" data-i="${i}"><img src="${esc(a.s)}" alt="${esc(a.t)}" loading="lazy" width="${a.w}" height="${a.h}">${a.v?'<i class="play" aria-hidden="true">▶</i>':""}<span>${esc(a.t)}</span></button>`;
+  const label={"2d":"2D art","3d":"3D art","other":"other art"}[cat];
+  if(!full){
+    const lists=subs.map(sub=>all.filter(([a])=>a.g===sub));const pick=[];
+    for(let r=0;pick.length<PREVIEW&&lists.some(l=>l.length>r);r++)lists.forEach(l=>{if(l[r]&&pick.length<PREVIEW)pick.push(l[r])});
+    g.innerHTML=`<div class="gal-grid">${pick.map(item).join("")}</div>${all.length>pick.length?`<button class="more-btn" data-more="${cat}">See all ${all.length} pieces of ${label} ↓</button>`:""}`;
+  } else {
+    g.innerHTML=`<div class="subnav">${subs.map(sub=>`<a href="#${sid(sub)}" data-jump="${sid(sub)}">${esc(sub)} <small>${all.filter(([a])=>a.g===sub).length}</small></a>`).join("")}</div>`+subs.map(sub=>{
+      const list=all.filter(([a])=>a.g===sub);
+      return `<div class="gal-sec" id="${sid(sub)}"><h3>${esc(sub)} <small>${list.length}</small></h3><div class="gal-grid">${list.map(item).join("")}</div></div>`;
+    }).join("")+`<button class="more-btn" data-less="${cat}">Show less ↑</button>`;
+  }
+}
+document.querySelectorAll(".gal").forEach(g=>drawGal(g,false));
+document.querySelectorAll(".ab-count").forEach(s=>{s.textContent=A.filter(a=>a.c===s.dataset.cat).length+" pieces";});
+document.addEventListener("click",e=>{const m=e.target.closest("[data-more],[data-less]");if(!m)return;const cat=m.dataset.more||m.dataset.less;const g=document.querySelector(`.gal[data-cat="${cat}"]`);drawGal(g,!!m.dataset.more);if(m.dataset.less){const b=g.closest(".art-block");window.scrollTo({top:b.getBoundingClientRect().top+scrollY-80,behavior:"smooth"});}});
+
 document.addEventListener("click",e=>{const a=e.target.closest("[data-jump]");if(!a)return;e.preventDefault();const t=document.getElementById(a.dataset.jump);if(t)window.scrollTo({top:t.getBoundingClientRect().top+scrollY-80,behavior:"smooth"});});
 const lb=document.getElementById("lb");
 function show(i){const a=A[cur[i]];idx=i;const im=document.getElementById("lb-img");const vd=document.getElementById("lb-vid");if(a.v){im.hidden=true;vd.hidden=false;vd.poster=a.s;vd.src=a.v;vd.play().catch(()=>{});}else{vd.pause();vd.removeAttribute("src");vd.hidden=true;im.hidden=false;}im.src=a.s;im.alt=a.t;document.getElementById("lb-t").textContent=a.t;document.getElementById("lb-g").textContent=a.g;const ig=document.getElementById("lb-ig");ig.hidden=!a.u;if(a.u)ig.href=a.u;}
