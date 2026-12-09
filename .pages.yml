@@ -31,6 +31,21 @@ content:
         options:
           format: html
           media: false
+          html:
+            keep: [span, mark]
+            attributes: [style]
+          snippets:
+            - label: Coral text
+              source: '<span style="color: #e2603c">coral text</span>'
+            - label: Blue text
+              source: '<span style="color: #2563eb">blue text</span>'
+            - label: Green text
+              source: '<span style="color: #16a34a">green text</span>'
+            - label: Purple text
+              source: '<span style="color: #7c3aed">purple text</span>'
+            - label: Highlight
+              source: '<mark>highlighted text</mark>'
+
       - name: photos
         label: Photos
         type: image
