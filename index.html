@@ -215,7 +215,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .post .meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.85rem;color:var(--muted)}
 .post .meta .tag{font-family:var(--display);font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:.72rem;color:var(--coral)}
 .post h2{font-family:var(--display);margin:8px 0 12px;font-size:1.6rem}
-.post p{margin:0 0 12px;line-height:1.65}
+.post p,.post-body li{margin:0 0 12px;line-height:1.65}
+.post-body ul,.post-body ol{padding-left:22px;margin:0 0 12px}
+.post-body h2,.post-body h3{font-family:var(--display);margin:16px 0 8px}
+.post-body blockquote{border-left:3px solid var(--line);margin:0 0 12px;padding-left:14px;color:var(--muted)}
+.post-body a{color:var(--envelope-ink,var(--ink))}
 .post .pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:16px}
 .post .pics a{display:block;border-radius:12px;overflow:hidden;aspect-ratio:1/1;background:#eee}
 .post .pics img{width:100%;height:100%;object-fit:cover;display:block}
@@ -507,13 +511,23 @@ const PROJECTS = [
   const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
   const fmt=d=>{const t=new Date(String(d).slice(0,10)+"T12:00:00");return isNaN(t)?esc(d):t.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});};
   const src=s=>{s=String(s||"");return s.startsWith("/")&&location.protocol==="file:"?s.slice(1):s;};
+  const OK={P:1,BR:1,STRONG:1,B:1,EM:1,I:1,U:1,S:1,A:1,UL:1,OL:1,LI:1,H2:1,H3:1,H4:1,BLOCKQUOTE:1,SPAN:1,MARK:1,CODE:1,HR:1};
+  function clean(node){[...node.childNodes].forEach(n=>{if(n.nodeType===1){if(/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|TEMPLATE|NOSCRIPT|SVG|MATH|FORM|INPUT|TEXTAREA|SELECT|BUTTON)$/.test(n.tagName)){n.remove();return;}if(!OK[n.tagName]){n.replaceWith(...n.childNodes);return clean(node);}
+    const keep={};if(n.tagName==="A"){const u=n.getAttribute("href")||"";if(/^(https?:|mailto:|#|\/)/i.test(u))keep.href=u;}
+    const st=n.getAttribute("style")||"";const m=st.match(/(?:^|;)\s*(color|background-color)\s*:\s*([#a-z0-9(),.\s%]+)/gi);
+    [...n.attributes].forEach(a=>n.removeAttribute(a.name));
+    if(keep.href){n.setAttribute("href",keep.href);if(!keep.href.startsWith("#")){n.setAttribute("target","_blank");n.setAttribute("rel","noopener");}}
+    if(m)n.setAttribute("style",m.map(s=>s.replace(/^;/,"").trim()).join(";"));
+    clean(n);} else if(n.nodeType!==3){n.remove();}});}
+  function body(t){t=String(t||"");if(!/<[a-z][\s\S]*>/i.test(t)){return t.split(/\n\s*\n/).filter(x=>x.trim()).map(par=>`<p>${esc(par.trim()).replace(/\n/g,"<br>")}</p>`).join("");}
+    const d=new DOMParser().parseFromString("<div>"+t+"</div>","text/html").body.firstChild;clean(d);return `<div class="post-body">${d.innerHTML}</div>`;}
   let P=[],cur="All",tags=["All"];
   function draw(){
     fl.innerHTML=tags.length>2?tags.map(t=>`<button role="tab" aria-selected="${t===cur}" data-t="${esc(t)}">${esc(t)}</button>`).join(""):"";
     const list=P.filter(p=>cur==="All"||p.tag===cur);
     box.innerHTML=list.length?list.map(p=>{
       const links=(p.links||[]).concat(p.link_url?[{label:p.link_label||p.link_url,url:p.link_url}]:[]);
-      return `<article class="post" id="post-${esc(p.id)}"><div class="meta">${p.tag?`<span class="tag">${esc(p.tag)}</span>`:""}<span>${fmt(p.date)}</span>${p.place?`<span>· ${esc(p.place)}</span>`:""}</div><h2>${esc(p.title)}</h2>${String(p.text||"").split(/\n\s*\n/).filter(x=>x.trim()).map(par=>`<p>${esc(par.trim()).replace(/\n/g,"<br>")}</p>`).join("")}${(p.photos||[]).length?`<div class="pics">${p.photos.map(s=>`<a href="${esc(src(s))}" target="_blank" rel="noopener"><img src="${esc(src(s))}" alt="" loading="lazy"></a>`).join("")}</div>`:""}${links.length?`<p class="post-links">${links.map(l=>String(l.url).startsWith("#")?`<a href="${esc(l.url)}">${esc(l.label)} →</a>`:`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join(" · ")}</p>`:""}<div class="share"><a href="#post-${esc(p.id)}">Link to this post</a></div></article>`;
+      return `<article class="post" id="post-${esc(p.id)}"><div class="meta">${p.tag?`<span class="tag">${esc(p.tag)}</span>`:""}<span>${fmt(p.date)}</span>${p.place?`<span>· ${esc(p.place)}</span>`:""}</div><h2>${esc(p.title)}</h2>${body(p.text)}${(p.photos||[]).length?`<div class="pics">${p.photos.map(s=>`<a href="${esc(src(s))}" target="_blank" rel="noopener"><img src="${esc(src(s))}" alt="" loading="lazy"></a>`).join("")}</div>`:""}${links.length?`<p class="post-links">${links.map(l=>String(l.url).startsWith("#")?`<a href="${esc(l.url)}">${esc(l.label)} →</a>`:`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join(" · ")}</p>`:""}<div class="share"><a href="#post-${esc(p.id)}">Link to this post</a></div></article>`;
     }).join(""):"<p>No posts yet.</p>";
   }
   fl.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cur=b.dataset.t;draw();});

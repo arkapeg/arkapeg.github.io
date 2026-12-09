@@ -26,8 +26,11 @@ content:
         label: Place (optional)
         type: string
       - name: text
-        label: Text (leave a blank line between paragraphs)
-        type: text
+        label: Text
+        type: rich-text
+        options:
+          format: html
+          media: false
       - name: photos
         label: Photos
         type: image
