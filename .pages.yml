@@ -5,9 +5,19 @@ media:
 content:
   - name: now
     label: Now (blog posts)
-    type: file
-    path: data/now.json
-    list: true
+    type: collection
+    path: data/now
+    format: json
+    filename: '{year}-{month}-{day}-{primary}.json'
+    view:
+      fields: [title, date, tag]
+      primary: title
+      sort: [date]
+      default:
+        sort: date
+        order: desc
+    create:
+      label: Write a new post
     fields:
       - name: date
         label: Date

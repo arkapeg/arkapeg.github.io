@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-07",
+  "title": "My first basketmaking class",
+  "tag": "Making",
+  "place": "Ames, Iowa",
+  "text": "<p>Took a basketmaking class and wove my very first basket, from a bare hoop to a finished basket with a handle. It's a little wild and wobbly, and I'm proud of it.</p>",
+  "photos": [
+    "/img/now/basket-class.jpg",
+    "/img/now/basket-done.jpg",
+    "/img/now/basket-me.jpg"
+  ],
+  "link_label": "",
+  "link_url": "",
+  "videos": [
+    "/img/now/basketmaking.mp4"
+  ]
+}

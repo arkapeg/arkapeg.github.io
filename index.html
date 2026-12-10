@@ -476,7 +476,7 @@ a.proj:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
       <div class="eyebrow">Lately</div>
       <h1>What I'm into now</h1>
       <p class="lede">A running log of what I'm making, learning and where I'm traveling. Newest first.</p>
-      <a class="now-edit" href="https://app.pagescms.org/github/arkapeg/arkapeg.github.io/main/file/now" target="_blank" rel="noopener" title="Edit posts (owner only)">✎ Edit</a>
+      <a class="now-edit" href="https://app.pagescms.org/github/arkapeg/arkapeg.github.io/main/collection/now/new" target="_blank" rel="noopener" title="Edit posts (owner only)">✎ Edit</a>
       <div class="now-filter" id="now-filter" role="tablist" aria-label="Filter posts"></div>
       <div id="now-posts"></div>
     </div>
@@ -560,7 +560,7 @@ const NOW_API = "https://script.google.com/macros/s/AKfycbws6e7erxgLXm3Ye3qXGhkL
   render();
   fetch(NOW_API,{credentials:"omit"}).then(r=>r.json()).then(d=>{data=Object.assign(data,d);render();}).catch(()=>{});
 })();
-/* Now blog: posts live in data/now.json (edit at app.pagescms.org) */
+/* Now blog: one JSON file per post in data/now/ (edit at app.pagescms.org); data/now.json is an offline fallback */
 (function(){
   const box=document.getElementById("now-posts"), fl=document.getElementById("now-filter"); if(!box) return;
   const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -589,7 +589,11 @@ const NOW_API = "https://script.google.com/macros/s/AKfycbws6e7erxgLXm3Ye3qXGhkL
     if(window.nowSocial)window.nowSocial();
   }
   fl.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cur=b.dataset.t;draw();});
-  fetch("data/now.json?v="+Date.now()).then(r=>r.json()).catch(()=>window.NOW_FALLBACK||[]).then(list=>{
+  const fallback=()=>fetch("data/now.json?v="+Date.now()).then(r=>r.json()).catch(()=>window.NOW_FALLBACK||[]);
+  fetch("https://api.github.com/repos/arkapeg/arkapeg.github.io/contents/data/now?ref=main",{headers:{Accept:"application/vnd.github+json"}})
+    .then(r=>{if(!r.ok)throw 0;return r.json();})
+    .then(files=>Promise.all(files.filter(f=>f.type==="file"&&/\.json$/i.test(f.name)).map(f=>fetch(f.download_url).then(x=>x.json()).catch(()=>null))))
+    .then(list=>list.filter(Boolean)).then(list=>list.length?list:fallback()).catch(fallback).then(list=>{
     P=(list||[]).filter(p=>p&&p.title).map(p=>Object.assign({},p,{date:String(p.date||"").slice(0,10),id:p.id||slug(String(p.date||"").slice(0,10)+"-"+p.title)})).sort((a,b)=>b.date.localeCompare(a.date));
     tags=["All",...new Set(P.map(p=>p.tag).filter(Boolean))];
     draw();
