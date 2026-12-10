@@ -512,7 +512,7 @@ const PROJECTS = [
   }).join("");
 })();
 /* Likes and moderated comments for Now posts (backend: Google Apps Script + Sheet) */
-const NOW_API = ""; // backend: https://script.google.com/macros/s/AKfycbws6e7erxgLXm3Ye3qXGhkLmjY9FFzdNe9w2dqL-L9I8CgSCR8hu-B7uQSYyq4-VEaE1w/exec (turn on after redeploy)
+const NOW_API = "https://script.google.com/macros/s/AKfycbws6e7erxgLXm3Ye3qXGhkLmjY9FFzdNe9w2dqL-L9I8CgSCR8hu-B7uQSYyq4-VEaE1w/exec";
 (function(){
   if(!NOW_API) return;
   const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
