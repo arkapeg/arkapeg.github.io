@@ -672,5 +672,15 @@ lb.addEventListener("click",e=>{if(e.target===lb)lb.close()});
 document.addEventListener("keydown",e=>{if(!lb.open)return;if(e.key==="ArrowLeft")show((idx-1+cur.length)%cur.length);if(e.key==="ArrowRight")show((idx+1)%cur.length)});
 }
 </script>
+<!-- Visitor stats: GoatCounter (no cookies, no personal data). Dashboard: https://arkapeg.goatcounter.com -->
+<script>
+(function(){
+  let last="";
+  function view(){const h=location.hash.replace(/^#/,"");const v=h.startsWith("post-")?"now/"+h.slice(5):(h||"art");return "/"+v;}
+  window.gcCount=function(){const p=view(); if(p===last||!window.goatcounter||!window.goatcounter.count)return; last=p; window.goatcounter.count({path:p,title:document.title});};
+  window.addEventListener("hashchange",()=>window.gcCount());
+})();
+</script>
+<script data-goatcounter="https://arkapeg.goatcounter.com/count" data-goatcounter-settings='{"no_onload":true}' async src="//gc.zgo.at/count.js" onload="window.gcCount()"></script>
 </body>
 </html>
